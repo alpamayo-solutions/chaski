@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.29.0](https://github.com/alpamayo-solutions/chaski/compare/v0.28.3...v0.29.0) (2026-12-08)
+
+
+### Features
+
+* **service:** service_type keyword, DataOpsService registers as dataops ([#206](https://github.com/alpamayo-solutions/chaski/issues/206)) ([4fe03ab](https://github.com/alpamayo-solutions/chaski/commit/4fe03abea0d90f908ef42de7dc14f4d9de6959b1))
+
+
+### Fixes
+
+* **deps:** allow colca 0.46 ([#210](https://github.com/alpamayo-solutions/chaski/issues/210)) ([c1b90c9](https://github.com/alpamayo-solutions/chaski/commit/c1b90c9b86fc0c3a631e3850771b3f470348a831))
+
 ## [0.28.3](https://github.com/alpamayo-solutions/chaski/compare/v0.28.2...v0.28.3) (2026-11-11)
 
 
