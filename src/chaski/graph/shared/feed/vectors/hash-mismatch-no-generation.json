@@ -1,0 +1,77 @@
+{
+ "format": "cursor-check/1",
+ "id": "hash-mismatch-no-generation",
+ "core": true,
+ "source": "20 §3.6 'Der Abnehmer meldet, die Ablage entscheidet', §3.15.1 rule 3",
+ "description": "Two readers present a wrong hash at the same head: both get 410 store_changed, the instance records one finding store_regressed, and epoch and generation stay as they were.",
+ "route_kind": "feed",
+ "instance": {
+  "scope": "01JFINSTTOP000000000000000",
+  "epoch": "e1",
+  "gen": 4,
+  "head": 1000,
+  "oldest": 100,
+  "entries": {
+   "500": "a5a5a5a5a5a5a5a5",
+   "1000": "b1b1b1b1b1b1b1b1",
+   "100": "c0c0c0c0c0c0c0c0"
+  }
+ },
+ "cases": [
+  {
+   "name": "reader-1",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "1111111111111111"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "store_changed",
+    "resync": true,
+    "finding": "store_regressed"
+   }
+  },
+  {
+   "name": "reader-2",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-two",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "2222222222222222"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-two",
+    "consumer": "cord"
+   },
+   "expect": {
+    "status": 410,
+    "code": "store_changed",
+    "resync": true,
+    "finding": "store_regressed"
+   }
+  }
+ ],
+ "expect_after": {
+  "epoch": "e1",
+  "gen": 4,
+  "findings": 1
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "format": "feed-vector/1",
+ "id": "foreign-cursor-holder",
+ "core": true,
+ "source": "20 §3.15.1 rule 4 (runde 9, offen-20 21-c), §3.7 rule 7",
+ "description": "400 cursor_mismatch from step 1 carries no resync, the fault is the reader's. A reader that holds state from the stream still asks for the replacing snapshot and reports its own finding; a reader that only passes events on may start again without a cursor.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "error": {
+    "status": 400,
+    "body": {
+     "code": "cursor_mismatch",
+     "detail": "cursor of another principal"
+    }
+   }
+  }
+ ],
+ "expect": {
+  "actions": [
+   {
+    "do": "snapshot",
+    "replace": true
+   }
+  ],
+  "findings": [
+   "consumer_cursor_foreign"
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "format": "record-vector/1",
+ "id": "part",
+ "core": false,
+ "source": "20 §1.2 'Kanonischer record' (M20-1), README §3",
+ "description": "A part record, its own entry.",
+ "kind": "part",
+ "value": {
+  "node": "01JFNA00000000000000000000",
+  "nodeset": "maintenance",
+  "nodeset_version": "1.4.0",
+  "owned_by": "01JFINSTLEAF00000000000000",
+  "version": {
+   "hn": 0,
+   "gen": 3,
+   "seq": 48390
+  },
+  "updated_at": "2026-12-14T10:00:00.000Z",
+  "properties": {
+   "criticality": "A"
+  }
+ },
+ "forbidden_fields": [
+  "parts",
+  "state",
+  "ends",
+  "effective",
+  "path",
+  "topic",
+  "depth"
+ ],
+ "bytes": "{\"node\":\"01JFNA00000000000000000000\",\"nodeset\":\"maintenance\",\"nodeset_version\":\"1.4.0\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"criticality\":\"A\"},\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":48390}}"
+}

@@ -111,7 +111,7 @@ from .startup import (
 )
 from .subscriptions import Subscriptions
 from .telemetry import ServiceTelemetry
-from .topic_wakeup import TopicFanout, TopicWakeup
+from .topic_wakeup import TopicFanout, TopicWakeup, WideHints
 
 if TYPE_CHECKING:
     from .retained_view import RetainedView
@@ -569,6 +569,7 @@ class Service:
         # Push wake-ups handed out by wake_on(); each rings after a reconnect.
         self._wakeups: list[TopicWakeup] = []
         self._fanout: TopicFanout | None = None
+        self._wide_hints: WideHints | None = None
         # HTTP client for kv() and stream(), opened by start() on the same door
         # and identity as the MQTT client.
         self._http: Door | None = None
@@ -1132,6 +1133,9 @@ class Service:
         for watch in self._stream_watches:
             watch.close()
         self._stream_watches.clear()
+        if self._wide_hints is not None:
+            self._wide_hints.close()
+            self._wide_hints = None
         if self._http is not None:
             self._http.close()
             self._http = None
@@ -1858,9 +1862,11 @@ class Service:
     def wake_on(self, topics=()) -> TopicWakeup:
         """A push wake-up on exactly ``topics``, for :meth:`consume`'s ``bell``.
 
-        A topic may be an MQTT filter (``+``, ``#``): the bell rings for every
-        message under it, e.g. ``colca/v1/_Signal/+/Line/#`` for a consumer
-        that follows anything added below ``Line``.
+        A topic may be an MQTT filter (``+``, ``#``), e.g.
+        ``colca/v1/_Signal/+/Line/#`` for a consumer that follows anything
+        added below ``Line``. A filter is not subscribed over MQTT: it rings
+        on the door's stream hints for the filter's contract, which is
+        coarser than the filter (see :class:`chaski.topic_wakeup.WideHints`).
 
         A consumer that reads a few signals of a busy node drains a scoped
         stream (``stream(..., signal_ids=...)``) and passes
@@ -1875,7 +1881,11 @@ class Service:
             if self._fanout is None:
                 self._fanout = TopicFanout(self._started_client)
             fanout = self._fanout
-        wakeup = TopicWakeup(fanout, topics)
+            # Filters ring on the door's stream hints, never over MQTT (Z3).
+            if self._wide_hints is None and self._http is not None:
+                self._wide_hints = WideHints(self._http)
+            hints = self._wide_hints
+        wakeup = TopicWakeup(fanout, topics, hints=hints)
         with self._lock:
             self._wakeups.append(wakeup)
         return wakeup

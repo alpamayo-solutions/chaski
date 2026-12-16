@@ -736,6 +736,33 @@ pass wins.
 It needs a PREKIT node whose API pages raw metric reads (`next_cursor`) and
 serves the latest-before read; against an older node `window()` raises.
 
+## Read the graph
+
+A broker with graph routes (graph contract 3) serves a snapshot and a change
+stream of its records. `chaski.graph` reads them with the rules of the shared
+core (`src/chaski/graph/shared/`, the neutral NodeSets `core` and `isa95` and
+the shared read contract, shipped in the wheel with their hashes):
+
+```python
+import httpx
+from chaski.graph import FeedState, Follower, GraphDoor
+
+door = GraphDoor(httpx.Client(base_url="http://colca"))
+if door.probe() is not None:          # None: this broker has no graph routes
+    state = FeedState()
+    Follower(door, state).run()        # snapshot, then the stream; rule 7 on errors
+```
+
+A broker without graph routes needs none of this: everything else in chaski
+works as before. PREKIT's own extensions (place rows and paths, binding guard,
+catalogue as `_DataPoint`, the replay done message `$prekit/replay/{client-id}`)
+are an optional extra: `pip install chaski[prekit]`, module `chaski.prekit`.
+chaski never imports it on its own.
+
+`Service.wake_on` and `@on_constant`/`@on_signal` patterns subscribe no MQTT
+filter with `+` or `#`: a filter rings on the door's stream hints, a pattern is
+resolved to the exact paths it matches.
+
 ## Run a node
 
 ```python

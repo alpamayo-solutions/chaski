@@ -1,0 +1,83 @@
+{
+ "format": "feed-vector/1",
+ "id": "handed-over-no-end",
+ "core": false,
+ "source": "20 §3.3 (M20-3), §3.7 rule 6",
+ "description": "The instance hands its copy over after a handover: the record leaves this instance's state, the history gets no end and no valid_to, only the change of owner.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "edge",
+      "op": "created",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFE100000000000000000000",
+       "type": "core.contains",
+       "from": "01JFNA00000000000000000000",
+       "to": "01JFNB00000000000000000000",
+       "properties": {},
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       }
+      }
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "edge",
+      "op": "prekit.handed_over",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "tombstone": {
+       "id": "01JFE100000000000000000000",
+       "kind": "edge",
+       "type": "core.contains",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "reason": "prekit.handed_over",
+       "prekit.new_owner": "01JFINSTTOP000000000000000"
+      },
+      "applied_at": "2026-12-14T10:00:00.000Z"
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 2
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {},
+  "ends": {},
+  "owner_changes": {
+   "edge/01JFE100000000000000000000": "01JFINSTTOP000000000000000"
+  }
+ }
+}

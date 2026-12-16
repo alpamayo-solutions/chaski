@@ -1,0 +1,74 @@
+{
+ "package": "shared-feed",
+ "version": "1.0.0-proposal",
+ "format": "feed/1",
+ "note": "Proposal of the shared core (design 20 \u00a73.15); frozen when both sides agree.",
+ "files": {
+  "README.md": {
+   "sha256": "309b64b8a6f2e18f5b940b997cbd6d7cd220c74851bce1511d96d74d75793088"
+  },
+  "feed.schema.json": {
+   "sha256": "c1aa40653e6424ea8d6cd821f91744f82edb4b35dd66f3d5c9238e91ad89a6f3"
+  },
+  "profile-prekit.md": {
+   "sha256": "fae4099dc2d3fa0117a22a49c1ed8807ec1fbb0fb1339b4b6a615593e7a1b68d"
+  },
+  "vectors/check-order.json": {
+   "sha256": "86fad2a91f6eb4288ff83bd07a077f643834289e28109cba5586d8a3460ff362"
+  },
+  "vectors/epoch-change-mismatch.json": {
+   "sha256": "c7a4ca74547b62876677a87fb7d4bbdb2c295ce8f9bf70f9c1286d7763922b8e"
+  },
+  "vectors/events-route-restarts.json": {
+   "sha256": "c3929e144d84d83ac2a1fefeb77cd7f265447dee1dc9b126f357ff853b1c69f2"
+  },
+  "vectors/foreign-cursor-holder.json": {
+   "sha256": "f34178c63abaf89a0cd2ebfd4422e1c1da599fa723f749e99be5212e3924319b"
+  },
+  "vectors/foreign-cursor-pass-through.json": {
+   "sha256": "f242ea5eb48ed5ee807ea3a59e6b97ba6d601175c2b001ed277448341aa5b2d0"
+  },
+  "vectors/forward-unknown-core.json": {
+   "sha256": "6b9df21383f13e1b25f78c9a6d2cdc4d27e0a11968ae7f29c25c8dafda9f6bf5"
+  },
+  "vectors/hash-mismatch-no-generation.json": {
+   "sha256": "984860daa07782591ad551845a442612d14bc027a41326f346f6bfdcd38a4f33"
+  },
+  "vectors/part-own-entry.json": {
+   "sha256": "6b9e6899c1117952ec8518e086190230a1252a61c74e7c675ce2dc02ad84d8ab"
+  },
+  "vectors/remove-unknown-and-dangling-end.json": {
+   "sha256": "dee1322cba02c2471bd3351f82b53d1d349265565c9d4202f43862acd66308de"
+  },
+  "vectors/replay-at-least-once.json": {
+   "sha256": "e2b0a129c8a6553f71bdd9616398b15c2e89fbf95a8a306ee9ce700291126602"
+  },
+  "vectors/resnapshot-sweeps-unnamed.json": {
+   "sha256": "354a677552e25234f570de221b6581f620af090803bf339cded5fb40405015e4"
+  },
+  "vectors/restore-fewer-written.json": {
+   "sha256": "5615a80e9e5412484d31572c4ae5647dfc81de5a99005c6dad25961b587891a8"
+  },
+  "vectors/restore-more-written-than-lost.json": {
+   "sha256": "cb283ee0cbe4ca09292976fed838588d34f70880a7fca93903bd264ea2f57d20"
+  },
+  "vectors/restore-snapshot-replaces.json": {
+   "sha256": "c6ab9991ff115bef70d6b44f94e2b1c9d25d326af19e48d08baeb87e70e93264"
+  },
+  "vectors/scope-widened-no-gap.json": {
+   "sha256": "981f388ef400696ec92ab5d3ae876afc8a405cac845c21f283dd0463b83f0e20"
+  },
+  "vectors/snapshot-handover-no-gap.json": {
+   "sha256": "5bbee67bea40166544587e9e9b33715db30e0605355371a8de865276bfe24f7b"
+  },
+  "vectors/trash-derived-by-reader.json": {
+   "sha256": "3f51fb828d1e5a25546ad11f917054f430e4c4bff9c5cc284b40fca2b93690f4"
+  },
+  "vectors/unknown-actor-kind.json": {
+   "sha256": "d23861e3d15ecdd0d31d2b32f5a17be757e990a4637ad50ae79571601762499e"
+  },
+  "vectors/version-order-hn-first.json": {
+   "sha256": "8fd6f9e124d22fdce98cc63eed9feb79077a90a10ca38703d549bf098928ab81"
+  }
+ }
+}

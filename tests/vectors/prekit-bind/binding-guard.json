@@ -1,0 +1,320 @@
+{
+  "format": "prekit-connector-binding-guard/1",
+  "source": "Written from the text before the code (plan 34 §1.2 'Vektoren vor Code'): design 14 §1.3 (decision 26, a connector writes exactly the signals bound to it), §2.1 'Siegel' Nr. 1, 2, 6 (B38, B41, B43, Z60), §2.2 (role binding: both ends one owner), 13 §3.3 (metric topic comes from the broker, never by replacing _Signal), 20 §1.2 (effective absent = effective; false when an end is in the trash, unknown or locked), NodeSet acquisition (acquisition.bound_to: core.signal -> acquisition.data_point, max_per_source 1, max_per_target 1, is_published).",
+  "ids": "Symbolic ids (B25): LEAF1 is the instance the connector runs at, MID the parent instance; CONN1 the connector node, CAT1 its catalogue, DP1..DP4 the data points CAT1 lists, DP9 a data point of another connector, SIG* signals, E* edges.",
+  "defaults": {
+    "self": {"instance": "LEAF1", "connector": "CONN1", "catalogue": "CAT1"},
+    "data_points": ["DP1", "DP2", "DP3", "DP4"],
+    "signal_types": ["core.signal", "x.temperature"],
+    "metric_root": "prekit/v1/"
+  },
+  "outcomes": {
+    "bound": "the connector reads for the binding and writes the signal's _Metric",
+    "unsealed": "revision or authorized_revision absent, not an integer, or unequal (14 §2.1 Siegel Nr. 1, 2, 6)",
+    "not_effective": "the edge or an end is not effective: effective false, an end unknown or purged, the signal deleted (20 §1.2, 13 §5.5)",
+    "foreign_data_point": "the edge does not end at a data point of this connector's own catalogue (14 §1.3 Nr. 1, 2; attack 11)",
+    "foreign_owner": "edge or signal belongs to another instance; a binding has both ends with one owner, the connector's instance (14 §2.2, NS-096)",
+    "wrong_edge_type": "not acquisition.bound_to",
+    "not_a_signal": "the from end is no core.signal or subtype",
+    "signal_missing": "the answer holds no node for the from end",
+    "no_metric_topic": "the signal node carries no metric_topic (13 §3.3: the broker gives the topic)",
+    "metric_topic_mismatch": "metric_topic is not <root>_Metric/<instance>/... of this instance",
+    "ambiguous": "two edges claim the same data point or the same signal (max_per_target 1, max_per_source 1): none of them is read",
+    "unpublished": "is_published false: not read (acquisition setting, not a refusal of the door)"
+  },
+  "cases": [
+    {
+      "name": "sealed-own-binding",
+      "why": "14 §1.3 decision 26 and Siegel Nr. 6: a sealed binding of an own signal to an own data point is read",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/plant/line1/m1/temp", "properties": {"precision": 2}}],
+      "expect": {"bound": [{"edge": "E1", "signal": "SIG1", "data_point": "DP1", "metric_topic": "prekit/v1/_Metric/LEAF1/plant/line1/m1/temp", "precision": 2}], "refused": {}}
+    },
+    {
+      "name": "fresh-binding-without-seal",
+      "why": "Siegel Nr. 1: at creation authorized_revision is empty; only the door sets it (Z60)",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 1}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "unsealed"}}
+    },
+    {
+      "name": "revision-moved-after-end-change",
+      "why": "Siegel Nr. 2 (B41): a change at an end (address of the data point, is_writable) counts revision up; the binding stands until 'neu siegeln'",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 11}, "properties": {"revision": 4, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "unsealed"}}
+    },
+    {
+      "name": "seal-without-revision",
+      "why": "Siegel Nr. 6: the carrier works only when revision = authorized_revision; without revision there is nothing to compare",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "unsealed"}}
+    },
+    {
+      "name": "seal-as-text",
+      "why": "both fields are integers (NodeSet acquisition, data_type integer); a text '3' is no seal",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": "3"}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "unsealed"}}
+    },
+    {
+      "name": "seal-fractional",
+      "why": "an integer field with a fraction is no integer",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3.5, "authorized_revision": 3.5}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "unsealed"}}
+    },
+    {
+      "name": "edge-not-effective",
+      "why": "20 §1.2: effective false when an end is in the trash, unknown or locked (Sperrvermerk, 14 §2.4)",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}, "effective": false}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "not_effective"}}
+    },
+    {
+      "name": "end-unknown",
+      "why": "20 §1.2 ends: an end unknown here makes the edge not effective",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}, "ends": {"from": {"known": false}}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "not_effective"}}
+    },
+    {
+      "name": "end-purged",
+      "why": "20 §1.2 ends: a purged end",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}, "ends": {"to": {"purged": true}}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "not_effective"}}
+    },
+    {
+      "name": "effective-absent-is-effective",
+      "why": "20 §1.2: 'Fehlt das Feld, ist die Kante wirksam'; ends known true",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 0, "authorized_revision": 0}, "ends": {"from": {"known": true}, "to": {"known": true}}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [{"edge": "E1", "signal": "SIG1", "data_point": "DP1", "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}], "refused": {}}
+    },
+    {
+      "name": "signal-deleted",
+      "why": "13 §3.3 rule 2: a signal in the trash takes no metrics",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp", "deleted": {"delete_id": "DEL1", "at": "2026-12-16T10:00:00Z"}}],
+      "expect": {"bound": [], "refused": {"E1": "not_effective"}}
+    },
+    {
+      "name": "data-point-of-another-connector",
+      "why": "14 §1.3 Nr. 1 and attack 11 (2.5): a binding to another connector's data point is not this connector's to write",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP9", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "foreign_data_point"}}
+    },
+    {
+      "name": "reversed-direction",
+      "why": "acquisition.bound_to runs from the signal to the data point; an edge from our data point to a signal does not end at a data point of ours",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "DP1", "to": "SIG1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "foreign_data_point"}}
+    },
+    {
+      "name": "edge-of-another-owner",
+      "why": "14 §2.2: role binding, both ends and the edge one owner; an edge the parent instance holds does not bind here",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "MID", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "foreign_owner"}}
+    },
+    {
+      "name": "signal-of-another-owner",
+      "why": "13 §3.3 rule 2: the signal belongs to this instance; a signal of the parent instance is not written from here",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "MID", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/MID/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "foreign_owner"}}
+    },
+    {
+      "name": "old-edge-type-key",
+      "why": "the edge type key carries the NodeSet prefix (15 B3); the 1.91 key bound_to is not the new binding",
+      "edges": [{"id": "E1", "type": "bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "wrong_edge_type"}}
+    },
+    {
+      "name": "lists-edge-is-no-binding",
+      "why": "acquisition.lists (role catalogue) gives no write",
+      "edges": [{"id": "E1", "type": "acquisition.lists", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "wrong_edge_type"}}
+    },
+    {
+      "name": "from-end-is-an-element",
+      "why": "from_types core.signal: an element is not written",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "EL1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "EL1", "type": "core.element", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1"}],
+      "expect": {"bound": [], "refused": {"E1": "not_a_signal"}}
+    },
+    {
+      "name": "signal-subtype",
+      "why": "from_types core.signal includes its subtypes (register R1)",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP2", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 7, "authorized_revision": 7, "sampling_interval_ms": 500}}],
+      "nodes": [{"id": "SIG1", "type": "x.temperature", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/t"}],
+      "expect": {"bound": [{"edge": "E1", "signal": "SIG1", "data_point": "DP2", "metric_topic": "prekit/v1/_Metric/LEAF1/m1/t"}], "refused": {}}
+    },
+    {
+      "name": "unknown-type-is-no-signal",
+      "why": "a type the register does not name as a signal type is not written (stricter reading: unknown is refused)",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "y.mystery", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "not_a_signal"}}
+    },
+    {
+      "name": "signal-missing-from-answer",
+      "why": "without the signal node there is no owner, type or topic to check",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [],
+      "expect": {"bound": [], "refused": {"E1": "signal_missing"}}
+    },
+    {
+      "name": "no-metric-topic",
+      "why": "13 §3.3 and the A2 row of 15: the topic comes from the broker; the connector never forms it by replacing _Signal",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "topic": "prekit/v1/_Signal/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "no_metric_topic"}}
+    },
+    {
+      "name": "metric-topic-of-another-owner",
+      "why": "a topic outside this instance's _Metric space is never written, whatever the answer says",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/MID/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "metric_topic_mismatch"}}
+    },
+    {
+      "name": "metric-topic-other-contract",
+      "why": "only the _Metric contract: a topic in _Signal or _Annotation is not a metric",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Signal/LEAF1/m1/temp"}],
+      "expect": {"bound": [], "refused": {"E1": "metric_topic_mismatch"}}
+    },
+    {
+      "name": "metric-topic-with-wildcard",
+      "why": "a topic with an MQTT wildcard or an empty level is no single signal",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/#"}],
+      "expect": {"bound": [], "refused": {"E1": "metric_topic_mismatch"}}
+    },
+    {
+      "name": "metric-topic-instance-only",
+      "why": "a topic that stops at the instance segment names no signal",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1"}],
+      "expect": {"bound": [], "refused": {"E1": "metric_topic_mismatch"}}
+    },
+    {
+      "name": "two-bindings-one-data-point",
+      "why": "max_per_target 1: two edges on one data point are not resolved by the connector; neither is read",
+      "edges": [
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}},
+        {"id": "E2", "type": "acquisition.bound_to", "from": "SIG2", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 11}, "properties": {"revision": 1, "authorized_revision": 1}}
+      ],
+      "nodes": [
+        {"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"},
+        {"id": "SIG2", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/b"}
+      ],
+      "expect": {"bound": [], "refused": {"E1": "ambiguous", "E2": "ambiguous"}}
+    },
+    {
+      "name": "two-bindings-one-signal",
+      "why": "max_per_source 1 (and NS-211: at most one running binding per signal): the signal would get two writers",
+      "edges": [
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}},
+        {"id": "E2", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP2", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 11}, "properties": {"revision": 1, "authorized_revision": 1}}
+      ],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}],
+      "expect": {"bound": [], "refused": {"E1": "ambiguous", "E2": "ambiguous"}}
+    },
+    {
+      "name": "unsealed-rival-does-not-block",
+      "why": "only edges that pass every other check count for ambiguity; an unsealed second edge on the data point leaves the sealed one",
+      "edges": [
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}},
+        {"id": "E2", "type": "acquisition.bound_to", "from": "SIG2", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 11}, "properties": {"revision": 1}}
+      ],
+      "nodes": [
+        {"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"},
+        {"id": "SIG2", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/b"}
+      ],
+      "expect": {"bound": [{"edge": "E1", "signal": "SIG1", "data_point": "DP1", "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}], "refused": {"E2": "unsealed"}}
+    },
+    {
+      "name": "same-edge-twice-newer-wins",
+      "why": "a page under change can show one edge twice (20 §1.7); the higher version counts, and one edge is not two bindings",
+      "edges": [
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3}},
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 12}, "properties": {"revision": 4, "authorized_revision": 3}}
+      ],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}],
+      "expect": {"bound": [], "refused": {"E1": "unsealed"}}
+    },
+    {
+      "name": "newer-generation-wins",
+      "why": "Version order is (gen, seq) of the owner (B63); gen 2 seq 1 is newer than gen 1 seq 99",
+      "edges": [
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 2, "seq": 1}, "properties": {"revision": 5, "authorized_revision": 5}},
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 99}, "properties": {"revision": 5, "authorized_revision": 4}}
+      ],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}],
+      "expect": {"bound": [{"edge": "E1", "signal": "SIG1", "data_point": "DP1", "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}], "refused": {}}
+    },
+    {
+      "name": "unpublished",
+      "why": "acquisition setting is_published false: not read (chaski), counted apart from refusals",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3, "is_published": false}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}],
+      "expect": {"bound": [], "refused": {"E1": "unpublished"}}
+    },
+    {
+      "name": "order-of-checks-type-first",
+      "why": "one code per edge; the checks run from what the edge is (type, data point, owner, signal end) to its state (effective, seal, topic, is_published): wrong type comes before seal",
+      "edges": [{"id": "E1", "type": "bound_to", "from": "SIG1", "to": "DP9", "owned_by": "MID", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {}}],
+      "nodes": [],
+      "expect": {"bound": [], "refused": {"E1": "wrong_edge_type"}}
+    },
+    {
+      "name": "order-foreign-data-point-before-seal",
+      "why": "a foreign data point is named as such, even when the edge is unsealed too",
+      "edges": [{"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP9", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 2}}],
+      "nodes": [{"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}],
+      "expect": {"bound": [], "refused": {"E1": "foreign_data_point"}}
+    },
+    {
+      "name": "mixed-list",
+      "why": "a realistic list: two sealed, one unsealed after an address change, one of another connector",
+      "edges": [
+        {"id": "E1", "type": "acquisition.bound_to", "from": "SIG1", "to": "DP1", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 10}, "properties": {"revision": 3, "authorized_revision": 3, "deadband": 0.5}},
+        {"id": "E2", "type": "acquisition.bound_to", "from": "SIG2", "to": "DP2", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 11}, "properties": {"revision": 2, "authorized_revision": 2}},
+        {"id": "E3", "type": "acquisition.bound_to", "from": "SIG3", "to": "DP3", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 12}, "properties": {"revision": 5, "authorized_revision": 4}},
+        {"id": "E4", "type": "acquisition.bound_to", "from": "SIG4", "to": "DP9", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 13}, "properties": {"revision": 1, "authorized_revision": 1}}
+      ],
+      "nodes": [
+        {"id": "SIG1", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"},
+        {"id": "SIG2", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/b"},
+        {"id": "SIG3", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/c"},
+        {"id": "SIG4", "type": "core.signal", "owned_by": "LEAF1", "version": {"hn": 0, "gen": 1, "seq": 9}, "metric_topic": "prekit/v1/_Metric/LEAF1/m1/d"}
+      ],
+      "expect": {
+        "bound": [
+          {"edge": "E1", "signal": "SIG1", "data_point": "DP1", "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"},
+          {"edge": "E2", "signal": "SIG2", "data_point": "DP2", "metric_topic": "prekit/v1/_Metric/LEAF1/m1/b"}
+        ],
+        "refused": {"E3": "unsealed", "E4": "foreign_data_point"}
+      }
+    }
+  ],
+  "publish_guard": {
+    "why": "14 §1.3 decision 26 at the moment of writing: a sample goes out only for a signal whose binding is bound now, to the topic of that binding (send_topic), whatever topic it was queued with: the signal decides, the topic only shows where the signal stands (13 §3.3; review S1: a signal moved while its samples waited keeps them); after the binding list could not be read (broker away), held samples wait until a fresh list is read and then go out only for what is still bound",
+    "bound": [{"edge": "E1", "signal": "SIG1", "data_point": "DP1", "metric_topic": "prekit/v1/_Metric/LEAF1/m1/a"}],
+    "checks": [
+      {"signal": "SIG1", "topic": "prekit/v1/_Metric/LEAF1/m1/a", "fresh": true, "expect": "send", "send_topic": "prekit/v1/_Metric/LEAF1/m1/a"},
+      {"signal": "SIG1", "topic": "prekit/v1/_Metric/LEAF1/m1/b", "fresh": true, "expect": "send", "send_topic": "prekit/v1/_Metric/LEAF1/m1/a"},
+      {"signal": "SIG2", "topic": "prekit/v1/_Metric/LEAF1/m1/a", "fresh": true, "expect": "drop"},
+      {"signal": "", "topic": "prekit/v1/_Metric/LEAF1/m1/a", "fresh": true, "expect": "drop"},
+      {"signal": "SIG1", "topic": "prekit/v1/_Metric/LEAF1/m1/a", "fresh": false, "expect": "hold"}
+    ]
+  }
+}

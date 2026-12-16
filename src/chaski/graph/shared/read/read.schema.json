@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prekit:contract:read:core:1",
+  "title": "Answer shapes of the read routes: shared core (format read/1)",
+  "description": "Design 20 §1.2 (B59, 61-B5): the envelope, the error, the core fields of node and edge, and paths. Objects are open; profile fields carry a prefix or are reserved by a profile.",
+  "$defs": {
+    "Version": {"type": "object", "required": ["hn", "gen", "seq"], "properties": {"hn": {"type": "integer", "minimum": 0}, "gen": {"type": "integer", "minimum": 0}, "seq": {"type": "integer", "minimum": 0}}},
+    "Node": {
+      "type": "object",
+      "required": ["id", "type", "owned_by", "version", "created_at", "updated_at"],
+      "properties": {"id": {"type": "string"}, "type": {"type": "string"}, "display_name": {"type": "string"}, "owned_by": {"type": "string"}, "version": {"$ref": "#/$defs/Version"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}, "properties": {"type": "object"}, "deleted": {"type": "object"}}
+    },
+    "Edge": {
+      "type": "object",
+      "required": ["id", "type", "from", "to", "owned_by", "version"],
+      "properties": {"id": {"type": "string"}, "type": {"type": "string"}, "from": {"type": "string"}, "to": {"type": "string"}, "properties": {"type": "object"}, "owned_by": {"type": "string"}, "version": {"$ref": "#/$defs/Version"}}
+    },
+    "GraphResponse": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": {"type": "array", "items": {"$ref": "#/$defs/Node"}},
+        "edges": {"type": "array", "items": {"$ref": "#/$defs/Edge"}},
+        "next_cursor": {"type": "string"},
+        "total": {"type": "integer", "minimum": 0},
+        "total_capped": {"type": "boolean", "description": "true: total is a lower bound"},
+        "truncated": {"type": "boolean"},
+        "note": {"type": "string"},
+        "hint": {"type": "string"}
+      }
+    },
+    "Error": {"type": "object", "required": ["code", "detail"], "properties": {"code": {"type": "string"}, "detail": {"type": "string"}, "errors": {"type": "object"}}},
+    "Path": {
+      "type": "object",
+      "required": ["hops", "sequence", "nodes", "edges"],
+      "properties": {"hops": {"type": "integer", "minimum": 1}, "sequence": {"type": "string", "pattern": "^[a-z0-9_.]+[<>]( [a-z0-9_.]+[<>])*$"}, "nodes": {"type": "array", "items": {"type": "string"}}, "edges": {"type": "array", "items": {"type": "string"}}}
+    },
+    "PathResponse": {
+      "allOf": [{"$ref": "#/$defs/GraphResponse"}, {"type": "object", "required": ["paths"], "properties": {"hops": {"type": "integer"}, "paths": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/Path"}}}}]
+    }
+  }
+}

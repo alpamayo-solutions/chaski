@@ -1,0 +1,36 @@
+{
+ "format": "record-vector/1",
+ "id": "tombstone",
+ "core": false,
+ "source": "20 §1.2 'Kanonischer record' (M20-1), README §3",
+ "description": "A tombstone of a purged node.",
+ "kind": "tombstone",
+ "value": {
+  "id": "01JFNA00000000000000000000",
+  "kind": "node",
+  "type": "core.work_unit",
+  "owner": "01JFINSTLEAF00000000000000",
+  "version": {
+   "hn": 0,
+   "gen": 3,
+   "seq": 48400
+  },
+  "reason": "purged",
+  "at": "2026-12-14T10:00:00.000Z",
+  "by": {
+   "kind": "user",
+   "issuer": "https://login.example/realms/prekit",
+   "sub": "7c1e9a52"
+  }
+ },
+ "forbidden_fields": [
+  "parts",
+  "state",
+  "ends",
+  "effective",
+  "path",
+  "topic",
+  "depth"
+ ],
+ "bytes": "{\"at\":\"2026-12-14T10:00:00.000Z\",\"by\":{\"issuer\":\"https://login.example/realms/prekit\",\"kind\":\"user\",\"sub\":\"7c1e9a52\"},\"id\":\"01JFNA00000000000000000000\",\"kind\":\"node\",\"owner\":\"01JFINSTLEAF00000000000000\",\"reason\":\"purged\",\"type\":\"core.work_unit\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":48400}}"
+}

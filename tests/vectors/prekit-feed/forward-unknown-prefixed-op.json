@@ -1,0 +1,249 @@
+{
+ "format": "feed-vector/1",
+ "id": "forward-unknown-prefixed-op",
+ "core": false,
+ "source": "20 §3.3 (B59), §7.2 vectors/feed",
+ "description": "A reader that knows the PREKIT profile and one that knows only the core read the same page. prekit.restamped replaces the version without history (both); prekit.swept removes with end 'unknown, at the latest applied_at' (profile) or without end (core); prekit.handed_over removes without end and notes the new owner (profile) or just removes (core); prekit.placed sets the place (profile) or is skipped (core).",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "event": {
+       "ev": "01JFEVA0000000000000000000",
+       "change": "created",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNC00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 3
+      },
+      "record": {
+       "id": "01JFNC00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 3
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 4,
+      "tx": 4,
+      "kind": "node",
+      "op": "prekit.restamped",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 2,
+       "seq": 7
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 2,
+        "seq": 7
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "applied_at": "2026-12-14T11:00:00.000Z"
+     },
+     {
+      "pos": 5,
+      "tx": 5,
+      "kind": "node",
+      "op": "prekit.swept",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 2,
+       "seq": 0
+      },
+      "tombstone": {
+       "id": "01JFNB00000000000000000000",
+       "kind": "node",
+       "type": "core.work_unit",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 2,
+        "seq": 0
+       },
+       "reason": "prekit.swept"
+      },
+      "applied_at": "2026-12-14T11:00:01.000Z"
+     },
+     {
+      "pos": 6,
+      "tx": 6,
+      "kind": "node",
+      "op": "prekit.handed_over",
+      "id": "01JFNC00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 9
+      },
+      "tombstone": {
+       "id": "01JFNC00000000000000000000",
+       "kind": "node",
+       "type": "core.work_unit",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 9
+       },
+       "reason": "prekit.handed_over",
+       "at": "2026-12-14T10:00:00.000Z",
+       "prekit.new_owner": "01JFINSTMID000000000000000"
+      },
+      "applied_at": "2026-12-14T11:00:02.000Z"
+     },
+     {
+      "pos": 7,
+      "tx": 7,
+      "kind": "node",
+      "op": "prekit.placed",
+      "id": "01JFNA00000000000000000000",
+      "applied_at": "2026-12-14T10:00:00.000Z",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNLINE00000000000000000",
+       "edge": "01JFEPLACE0000000000000000",
+       "placed": true,
+       "access_parent": "01JFNLINE00000000000000000",
+       "depth": 3,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 7
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    2,
+    7
+   ]
+  },
+  "events": [
+   "01JFEVA0000000000000000000"
+  ],
+  "ends": {
+   "node/01JFNB00000000000000000000": {
+    "unknown_before": "2026-12-14T11:00:01.000Z"
+   }
+  },
+  "owner_changes": {
+   "node/01JFNC00000000000000000000": "01JFINSTMID000000000000000"
+  },
+  "placements": {
+   "01JFNA00000000000000000000": "01JFNLINE00000000000000000"
+  }
+ },
+ "expect_core_reader": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    2,
+    7
+   ]
+  },
+  "events": [
+   "01JFEVA0000000000000000000"
+  ],
+  "ends": {},
+  "owner_changes": {},
+  "placements": {}
+ }
+}

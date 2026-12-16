@@ -1,0 +1,175 @@
+{
+ "format": "feed-vector/1",
+ "id": "snapshot-skipped-node-keeps-placement",
+ "core": false,
+ "source": "20 §3.5 step 3 (M20-2)",
+ "description": "Node N changed after K: the snapshot skips its record but delivers its place row in the current state. The stream then brings N's record without a 'prekit.placed', since N did not move. N's access parent is line L, never the instance node of its owner. The reader held an older place row of N from the stream before; the snapshot's row replaces it without any version.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "node",
+      "op": "prekit.placed",
+      "id": "01JFNNODE00000000000000000",
+      "applied_at": "2026-12-14T10:00:00.000Z",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNOLD000000000000000000",
+       "edge": "01JFEPLACE0000000000000000",
+       "placed": true,
+       "access_parent": "01JFNOLD000000000000000000",
+       "depth": 3,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 3
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "error": {
+    "status": 410,
+    "body": {
+     "code": "cursor_expired",
+     "detail": "behind the retention",
+     "resync": true
+    }
+   }
+  },
+  {
+   "snapshot": {
+    "records": [
+     {
+      "kind": "node",
+      "id": "01JFNLINE00000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 5
+      },
+      "record": {
+       "id": "01JFNLINE00000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 5
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "kind": "prekit.placement",
+      "id": "01JFNLINE00000000000000000",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNHALL00000000000000000",
+       "edge": "01JFEPLACE0000000000000000",
+       "placed": true,
+       "access_parent": "01JFNHALL00000000000000000",
+       "depth": 2,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      }
+     },
+     {
+      "kind": "prekit.placement",
+      "id": "01JFNNODE00000000000000000",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNLINE00000000000000000",
+       "edge": "01JFEPLACE0000000000000000",
+       "placed": true,
+       "access_parent": "01JFNLINE00000000000000000",
+       "depth": 3,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      }
+     }
+    ],
+    "snapshot": "s1",
+    "epoch": "e1",
+    "done": true,
+    "feed_cursor": "gf2.k10"
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 11,
+      "tx": 11,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNNODE00000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 11
+      },
+      "record": {
+       "id": "01JFNNODE00000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 11
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 11
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNLINE00000000000000000": [
+    0,
+    1,
+    5
+   ],
+   "node/01JFNNODE00000000000000000": [
+    0,
+    1,
+    11
+   ]
+  },
+  "placements": {
+   "01JFNNODE00000000000000000": "01JFNLINE00000000000000000",
+   "01JFNLINE00000000000000000": "01JFNHALL00000000000000000"
+  },
+  "access_parents": {
+   "01JFNNODE00000000000000000": "01JFNLINE00000000000000000",
+   "01JFNLINE00000000000000000": "01JFNHALL00000000000000000"
+  }
+ }
+}

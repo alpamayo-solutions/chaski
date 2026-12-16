@@ -1,0 +1,58 @@
+{
+ "format": "feed-vector/1",
+ "id": "events-route-restarts",
+ "core": true,
+ "source": "20 §3.15.1 paragraph R29, §3.7 rule 7 (exception R29)",
+ "description": "At R29 every 410 and the 400 cursor_mismatch lead to reading R29 from the start, never to a snapshot.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "error": {
+    "status": 410,
+    "body": {
+     "code": "store_changed",
+     "detail": "x",
+     "resync": true
+    }
+   },
+   "route": "events"
+  },
+  {
+   "error": {
+    "status": 410,
+    "body": {
+     "code": "cursor_expired",
+     "detail": "x",
+     "resync": true
+    }
+   },
+   "route": "events"
+  },
+  {
+   "error": {
+    "status": 400,
+    "body": {
+     "code": "cursor_mismatch",
+     "detail": "x"
+    }
+   },
+   "route": "events"
+  }
+ ],
+ "expect": {
+  "actions": [
+   {
+    "do": "events_restart"
+   },
+   {
+    "do": "events_restart"
+   },
+   {
+    "do": "events_restart"
+   }
+  ],
+  "findings": []
+ }
+}

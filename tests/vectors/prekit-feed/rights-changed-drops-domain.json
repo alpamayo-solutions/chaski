@@ -1,0 +1,105 @@
+{
+ "format": "feed-vector/1",
+ "id": "rights-changed-drops-domain",
+ "core": false,
+ "source": "20 §3.7 rule 7, §3.8 (entry field 'domain', PREKIT profile)",
+ "description": "On 403 rights_changed the reader signs in again and removes the data of the domain it lost; it keeps the rest.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "domain": "core.plant_model"
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "domain": "acquisition.acquisition"
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 2
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "error": {
+    "status": 403,
+    "body": {
+     "code": "rights_changed",
+     "detail": "domain no longer readable",
+     "domains": [
+      "acquisition.acquisition"
+     ]
+    }
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    1,
+    1
+   ]
+  },
+  "actions": [
+   {
+    "do": "reauthenticate"
+   }
+  ]
+ }
+}

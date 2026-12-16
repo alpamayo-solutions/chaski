@@ -1,0 +1,135 @@
+{
+ "format": "feed-vector/1",
+ "id": "trash-cascades-over-placement",
+ "core": false,
+ "source": "20 §3.7 rule 5 (Namespace view), 13 §6.2",
+ "description": "With the place rows the reader derives the trash for descendants: a child of a node in the trash is deleted too, though the stream sends nothing for it.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "snapshot": {
+    "records": [
+     {
+      "kind": "node",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "kind": "node",
+      "id": "01JFNC00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNC00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "kind": "prekit.placement",
+      "id": "01JFNC00000000000000000000",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNA00000000000000000000",
+       "edge": "01JFEPLACE0000000000000000",
+       "placed": true,
+       "access_parent": "01JFNA00000000000000000000",
+       "depth": 3,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      }
+     }
+    ],
+    "snapshot": "s1",
+    "epoch": "e1",
+    "done": true,
+    "feed_cursor": "gf2.k2"
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 3
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 3
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {},
+       "deleted": {
+        "at": "2026-12-14T10:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 3
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "deleted": [
+   "01JFNA00000000000000000000",
+   "01JFNC00000000000000000000"
+  ]
+ },
+ "expect_core_reader": {
+  "deleted": [
+   "01JFNA00000000000000000000"
+  ]
+ }
+}

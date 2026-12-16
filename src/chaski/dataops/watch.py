@@ -11,8 +11,10 @@ mechanism: no cursor, no ack, no local buffer.
 
 :func:`start` turns every producer's ``@on_constant``/``@on_signal`` triggers
 (:class:`~chaski.dataops.triggers.OnConstantSpec`,
-:class:`~chaski.dataops.triggers.OnSignalSpec`) into one MQTT subscription per
-``(contract, path_or_pattern, handler)``, scoped to the service's own node.
+:class:`~chaski.dataops.triggers.OnSignalSpec`) into MQTT subscriptions of
+exact topics, scoped to the service's own node: one per declared path, and
+one per path a pattern matches (:class:`PatternWatch`; no ``+``/``#`` filter
+is subscribed, Z3).
 franzmq decodes each message against the declared contract and hands the
 tombstone case to the handler as ``None``, so this module does no decoding of
 its own — the crash a hand-rolled subscription like this used to risk (an
@@ -49,10 +51,12 @@ from typing import Any
 
 from colca_data_contracts.payload import Constant, Signal
 from franzmq import Topic
+from paho.mqtt.client import topic_matches_sub
 
 from chaski.failures import HandlerHealth, Reject
 from chaski.outage import Outage
 from chaski.retry import Backoff
+from chaski.topic_wakeup import RECORD_STREAMS
 
 from . import resolve
 from .base import Producer
@@ -95,25 +99,40 @@ def start(
     *,
     health: HandlerHealth | None = None,
     reject: Callable[[str, dict[str, Any], Reject], None] | None = None,
+    watches: list[Any] | None = None,
+    hints: Callable[..., Any] | None = None,
 ) -> int:
     """Subscribe every ``(path_or_pattern, handler)`` pair on ``client``,
-    scoped to ``node_id``. Returns how many subscriptions were made.
+    scoped to ``node_id``. Returns how many triggers were wired.
 
     Safe to call with two empty lists — nothing subscribes, so a service with
     no ``@on_constant``/``@on_signal`` producer opens no extra subscription.
     ``door`` is read at most once per burst of messages, and only when a
     handler resolves something.
+
+    A pattern (``catalog/#``, ``line1/+/state``) is not subscribed over MQTT
+    (Z3): it resolves to the exact paths it matches through the door's
+    ``/kv`` (:class:`PatternWatch`), and each of them is subscribed exactly,
+    so a handler sees the same records as before. A path that appears later
+    is found on the door's stream hints for the contract; the hint
+    subscription is appended to ``watches`` (closed with the service).
+    ``hints`` builds it (tests); by default a
+    :class:`chaski.stream_changes.StreamChanges` on ``door``.
     """
     if not constant_triggers and not signal_triggers:
         return 0
     bursts = _Bursts(door, loop, health or HandlerHealth(), reject)
     count = 0
-    for path_or_pattern, handler in constant_triggers:
-        _subscribe(client, Constant, node_id, path_or_pattern, handler, bursts)
-        count += 1
-    for path_or_pattern, handler in signal_triggers:
-        _subscribe(client, Signal, node_id, path_or_pattern, handler, bursts)
-        count += 1
+    patterns: list[PatternWatch] = []
+    for payload_type, triggers in ((Constant, constant_triggers), (Signal, signal_triggers)):
+        for path_or_pattern, handler in triggers:
+            if _is_pattern(path_or_pattern):
+                patterns.append(PatternWatch(client, payload_type, node_id, path_or_pattern, handler, bursts, door))
+            else:
+                _subscribe(client, payload_type, node_id, path_or_pattern, handler, bursts)
+            count += 1
+    if patterns:
+        _watch_patterns(patterns, door, watches, hints)
     log.info(
         "watch: %d @on_constant and %d @on_signal subscription(s) on node=%s",
         len(constant_triggers),
@@ -134,6 +153,102 @@ def _subscribe(
     topic = Topic(payload_type=payload_type, node_id=node_id, context=tuple(path_or_pattern.split("/")))
     client.subscribe(topic, qos=_QOS, callback=bursts.callback(handler))
     log.debug("watching %s for %s", topic, getattr(handler, "__qualname__", handler))
+
+
+def _is_pattern(path: str) -> bool:
+    return "+" in path or "#" in path
+
+
+def _contract(payload_type: type) -> str:
+    """The uns contract name of a payload type (``_Constant``, ``_Signal``)."""
+    return str(Topic(payload_type=payload_type, node_id="n", context=("p",))).split("/")[2]
+
+
+def _literal_prefix(pattern: str) -> str:
+    """The path levels of ``pattern`` before its first wildcard."""
+    levels = []
+    for level in pattern.split("/"):
+        if level in ("+", "#"):
+            break
+        levels.append(level)
+    return "/".join(levels)
+
+
+class PatternWatch:
+    """One ``@on_constant``/``@on_signal`` pattern, resolved to the exact
+    paths it matches on this node and subscribed path by path.
+
+    :meth:`resolve` reads the node's retained records of the contract under
+    the pattern's literal prefix (``GET /kv``) and subscribes every matching
+    path not yet subscribed. A path stays subscribed once it was: its
+    retirement (the empty retained record) must still reach the handler, and
+    a resolve may run before that record arrives.
+    """
+
+    def __init__(
+        self,
+        client: Any,
+        payload_type: type,
+        node_id: str,
+        pattern: str,
+        handler: Callable,
+        bursts: _Bursts,
+        door: Any,
+    ) -> None:
+        self.client = client
+        self.payload_type = payload_type
+        self.contract = _contract(payload_type)
+        self.node_id = node_id
+        self.pattern = pattern
+        self.handler = handler
+        self.bursts = bursts
+        self.door = door
+        self.subscribed: set[str] = set()
+        self._lock = threading.Lock()
+
+    def resolve(self) -> int:
+        """Subscribe the paths that match now; returns how many were new."""
+        entries = self.door.kv(_literal_prefix(self.pattern), contract=self.contract)
+        new = []
+        with self._lock:
+            for entry in entries:
+                path = entry.path
+                if getattr(entry, "node_id", self.node_id) != self.node_id or path in self.subscribed:
+                    continue
+                if not topic_matches_sub(self.pattern, path):
+                    continue
+                self.subscribed.add(path)
+                new.append(path)
+        for path in sorted(new):
+            _subscribe(self.client, self.payload_type, self.node_id, path, self.handler, self.bursts)
+        return len(new)
+
+
+def _watch_patterns(
+    patterns: list[PatternWatch],
+    door: Any,
+    watches: list[Any] | None,
+    hints: Callable[..., Any] | None,
+) -> None:
+    def resolve_all(_changes: Any = None) -> None:
+        for watch in patterns:
+            try:
+                watch.resolve()
+            except Exception as exc:  # the next hint resolves again
+                log.warning("watch: resolving %s failed: %s", watch.pattern, exc)
+
+    # Before the hints, so the paths that exist now are subscribed at start;
+    # the first hint of a subscription names every stream and resolves again.
+    resolve_all()
+    contracts = tuple(sorted({w.contract for w in patterns}))
+    if hints is None:
+        from chaski.stream_changes import StreamChanges
+
+        watch = StreamChanges(door, RECORD_STREAMS, contracts=contracts, on_change=resolve_all).start()
+    else:
+        watch = hints(RECORD_STREAMS, contracts, resolve_all)
+    if watches is not None:
+        watches.append(watch)
 
 
 class _Bursts:

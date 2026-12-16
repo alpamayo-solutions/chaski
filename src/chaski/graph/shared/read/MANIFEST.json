@@ -1,0 +1,23 @@
+{
+ "package": "shared-read",
+ "version": "1.0.0-proposal",
+ "format": "read/1",
+ "note": "Proposal of the shared core (design 20 \u00a73.15); frozen when both sides agree.",
+ "files": {
+  "README.md": {
+   "sha256": "71fd5f8113be33a36eda2803ac0f917a96e3ed484e96de9cea8228ec10287cfd"
+  },
+  "read.schema.json": {
+   "sha256": "a47988fc19cc03acdc94409a77977829440a3b05cd31c0bf2368f8cc125276b1"
+  },
+  "vectors/distinct-sequences.json": {
+   "sha256": "cb5ad30dda96073600e333c56479b028a522bb428463c9d2fd0f7aa4998058e2"
+  },
+  "vectors/one-longer-only-next.json": {
+   "sha256": "84d6163107f959470a51569fff03e99d9763cd35c81ab5318214437593b1797f"
+  },
+  "vectors/one-longer.json": {
+   "sha256": "ec8e5a261c53ed3532d1e87642ef263f9a4962ea3701ce51f4efdb7e5f677ac6"
+  }
+ }
+}

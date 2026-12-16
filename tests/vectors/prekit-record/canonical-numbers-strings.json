@@ -1,0 +1,88 @@
+{
+ "format": "record-vector/1",
+ "id": "canonical-numbers-strings",
+ "core": false,
+ "source": "20 §1.2 'Kanonischer record' (M20-1), README 'Canonical record bytes' (RFC 8785); review S3",
+ "description": "Numbers as RFC 8785 §3.2.2.3 (ECMAScript): 1.0 is 1, -0 is 0, 1e21 keeps the exponent, 1e20 does not, 1.5e-7 has no padding; keys by UTF-16 code units (U+1F600 before U+FB01, unlike code points); only quote, backslash and U+0000 to U+001F escaped, control characters as \\u00xx in lower case, U+2028 and non-ASCII as they are.",
+ "kind": "node",
+ "value": {
+  "id": "01JFNNUM000000000000000000",
+  "type": "core.work_unit",
+  "owned_by": "01JFINSTLEAF00000000000000",
+  "version": {
+   "hn": 0,
+   "gen": 3,
+   "seq": 7
+  },
+  "created_at": "2026-12-14T10:00:00.000Z",
+  "updated_at": "2026-12-14T10:00:00.000Z",
+  "properties": {
+   "one": 1.0,
+   "tenth": 0.1,
+   "big": 1e+21,
+   "e20": 1e+20,
+   "small": 1.5e-07,
+   "micro": 1e-06,
+   "neg_zero": -0.0,
+   "max_int": 9007199254740991,
+   "neg": -3.25,
+   "ﬁ": "ligature U+FB01",
+   "😀": "a\u001fb\n\"q\"\\ é",
+   "é": "BMP after ASCII"
+  }
+ },
+ "forbidden_fields": [
+  "parts",
+  "state",
+  "ends",
+  "effective",
+  "path",
+  "topic",
+  "depth"
+ ],
+ "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e+21,\"e20\":100000000000000000000,\"max_int\":9007199254740991,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":0,\"one\":1,\"small\":1.5e-7,\"tenth\":0.1,\"é\":\"BMP after ASCII\",\"😀\":\"a\\u001fb\\n\\\"q\\\"\\\\ é\",\"ﬁ\":\"ligature U+FB01\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}",
+ "refused": [
+  {
+   "why": "1.0 written with a fraction",
+   "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e+21,\"e20\":100000000000000000000,\"max_int\":9007199254740991,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":0,\"one\":1.0,\"small\":1.5e-7,\"tenth\":0.1,\"é\":\"BMP after ASCII\",\"😀\":\"a\\u001fb\\n\\\"q\\\"\\\\ é\",\"ﬁ\":\"ligature U+FB01\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}"
+  },
+  {
+   "why": "-0 kept",
+   "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e+21,\"e20\":100000000000000000000,\"max_int\":9007199254740991,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":-0,\"one\":1,\"small\":1.5e-7,\"tenth\":0.1,\"é\":\"BMP after ASCII\",\"😀\":\"a\\u001fb\\n\\\"q\\\"\\\\ é\",\"ﬁ\":\"ligature U+FB01\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}"
+  },
+  {
+   "why": "exponent without sign",
+   "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e21,\"e20\":100000000000000000000,\"max_int\":9007199254740991,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":0,\"one\":1,\"small\":1.5e-7,\"tenth\":0.1,\"é\":\"BMP after ASCII\",\"😀\":\"a\\u001fb\\n\\\"q\\\"\\\\ é\",\"ﬁ\":\"ligature U+FB01\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}"
+  },
+  {
+   "why": "keys by code point",
+   "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e+21,\"e20\":100000000000000000000,\"max_int\":9007199254740991,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":0,\"one\":1,\"small\":1.5e-7,\"tenth\":0.1,\"é\":\"BMP after ASCII\",\"ﬁ\":\"ligature U+FB01\",\"😀\":\"a\\u001fb\\n\\\"q\\\"\\\\ é\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}"
+  },
+  {
+   "why": "control character in upper-case hex",
+   "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e+21,\"e20\":100000000000000000000,\"max_int\":9007199254740991,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":0,\"one\":1,\"small\":1.5e-7,\"tenth\":0.1,\"é\":\"BMP after ASCII\",\"😀\":\"a\\u001Fb\\n\\\"q\\\"\\\\ é\",\"ﬁ\":\"ligature U+FB01\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}"
+  },
+  {
+   "why": "non-ASCII escaped",
+   "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e+21,\"e20\":100000000000000000000,\"max_int\":9007199254740991,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":0,\"one\":1,\"small\":1.5e-7,\"tenth\":0.1,\"\\u00e9\":\"BMP after ASCII \\u00e9\",\"😀\":\"a\\u001fb\\n\\\"q\\\"\\\\ é\",\"ﬁ\":\"ligature U+FB01\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}"
+  },
+  {
+   "why": "integer 2^53 + 1, no double exactly",
+   "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"id\":\"01JFNNUM000000000000000000\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"big\":1e+21,\"e20\":100000000000000000000,\"max_int\":9007199254740993,\"micro\":0.000001,\"neg\":-3.25,\"neg_zero\":0,\"one\":1,\"small\":1.5e-7,\"tenth\":0.1,\"é\":\"BMP after ASCII\",\"😀\":\"a\\u001fb\\n\\\"q\\\"\\\\ é\",\"ﬁ\":\"ligature U+FB01\"},\"type\":\"core.work_unit\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":7}}"
+  }
+ ],
+ "no_canonical_form": [
+  {
+   "why": "integer 2^53 + 1 is no double",
+   "json": "9007199254740993"
+  },
+  {
+   "why": "integer far beyond the doubles",
+   "json": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "why": "lone surrogate",
+   "json": "\"\\ud800\""
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:prekit:contract:feed:core:1",
+  "title": "Snapshot and change stream: shared core (format feed/1)",
+  "description": "Shapes of the shared core (design 20 §3.15, column 'normative'). Every object is open: a reader ignores unknown fields (forward rule, README §5). Fields of a product profile carry the product prefix (e.g. 'prekit.') or are names reserved by a profile (profile-prekit.md). This schema states only what the core requires.",
+  "$defs": {
+    "Version": {
+      "description": "Ordered triple, compared lexicographically over (hn, gen, seq) and only for consumer rule 1.",
+      "type": "object",
+      "required": ["hn", "gen", "seq"],
+      "properties": {
+        "hn": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "gen": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "seq": {"type": "integer", "minimum": 0}
+      }
+    },
+    "Time": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$"},
+    "Id": {"type": "string", "minLength": 1},
+    "Cursor": {"type": "string", "pattern": "^g[a-z][0-9]+\\..+$", "description": "Opaque. The prefix names the format (gf2. stream, gs2. snapshot, ge1. history); nothing else may be read from it."},
+    "Actor": {
+      "description": "Who acted. Core kinds: user {issuer, sub} and service {id}. A product writes any other kind with its prefix (a rule for the writer, not for the reader); a reader shows an unknown kind, with or without prefix, as opaque and never rejects the entry for it (20 §3.3 forward rule): a later core kind must not make an older reader refuse the entry.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {"kind": {"type": "string", "minLength": 1}},
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "user"}}}, "then": {"required": ["issuer", "sub"], "properties": {"issuer": {"type": "string"}, "sub": {"type": "string"}}}},
+        {"if": {"properties": {"kind": {"const": "service"}}}, "then": {"required": ["id"], "properties": {"id": {"$ref": "#/$defs/Id"}}}}
+      ]
+    },
+    "NodeRecord": {
+      "type": "object",
+      "required": ["id", "type", "owned_by", "version", "created_at", "updated_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"},
+        "type": {"type": "string"},
+        "display_name": {"type": "string"},
+        "owned_by": {"$ref": "#/$defs/Id"},
+        "version": {"$ref": "#/$defs/Version"},
+        "created_at": {"$ref": "#/$defs/Time"},
+        "updated_at": {"$ref": "#/$defs/Time"},
+        "properties": {"type": "object"},
+        "deleted": {"type": "object", "properties": {"at": {"$ref": "#/$defs/Time"}, "by": {"$ref": "#/$defs/Actor"}}}
+      }
+    },
+    "EdgeRecord": {
+      "type": "object",
+      "required": ["id", "type", "from", "to", "owned_by", "version"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"},
+        "type": {"type": "string"},
+        "from": {"$ref": "#/$defs/Id"},
+        "to": {"$ref": "#/$defs/Id"},
+        "properties": {"type": "object"},
+        "owned_by": {"$ref": "#/$defs/Id"},
+        "version": {"$ref": "#/$defs/Version"}
+      }
+    },
+    "PartRecord": {
+      "description": "A part record of an extending NodeSet. It is never inside the record of its node; it travels as its own entry.",
+      "type": "object",
+      "required": ["node", "nodeset", "owned_by", "version"],
+      "properties": {
+        "node": {"$ref": "#/$defs/Id"},
+        "nodeset": {"type": "string"},
+        "owned_by": {"$ref": "#/$defs/Id"},
+        "version": {"$ref": "#/$defs/Version"},
+        "properties": {"type": "object"}
+      }
+    },
+    "ValueRecord": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {"id": {"$ref": "#/$defs/Id"}, "version": {"$ref": "#/$defs/Version"}, "value": {}, "at": {"$ref": "#/$defs/Time"}, "by": {"$ref": "#/$defs/Actor"}}
+    },
+    "NodeSetHead": {
+      "description": "Only the head; the document is fetched by its hash.",
+      "type": "object",
+      "required": ["key", "version", "hash"],
+      "properties": {"key": {"type": "string"}, "version": {"type": "string"}, "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}
+    },
+    "Tombstone": {
+      "type": "object",
+      "required": ["id", "kind", "type", "owner", "version", "reason"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"},
+        "kind": {"type": "string"},
+        "type": {"type": "string"},
+        "owner": {"$ref": "#/$defs/Id"},
+        "version": {"$ref": "#/$defs/Version"},
+        "reason": {"type": "string", "description": "Core: ended, purged. Other values carry a product prefix; a reader treats an unknown reason like 'ended' without history."},
+        "at": {"$ref": "#/$defs/Time"},
+        "by": {"$ref": "#/$defs/Actor"},
+        "nodeset": {"type": "string", "description": "Only for kind 'part': the extending NodeSet."}
+      }
+    },
+    "Event": {
+      "type": "object",
+      "required": ["ev", "change"],
+      "properties": {
+        "ev": {"$ref": "#/$defs/Id"},
+        "change": {"type": "string"},
+        "recorded_at": {"$ref": "#/$defs/Time"},
+        "effective_at": {"$ref": "#/$defs/Time"},
+        "actor": {"$ref": "#/$defs/Actor"},
+        "command": {"type": "object"},
+        "before": {"type": "object"},
+        "after": {"type": "object"},
+        "context": {"type": "object"}
+      }
+    },
+    "Entry": {
+      "type": "object",
+      "required": ["pos", "tx", "kind", "op"],
+      "properties": {
+        "pos": {"type": "integer", "minimum": 1},
+        "tx": {"type": "integer", "minimum": 1},
+        "kind": {"type": "string", "description": "Core: node, edge, part, value, nodeset, event. Unknown kind: skip."},
+        "op": {"type": "string", "description": "Core: created, updated, ended, purged, appended. Unknown op: forward rule."},
+        "id": {"$ref": "#/$defs/Id"},
+        "nodeset": {"type": "string", "description": "Only for kind 'part'."},
+        "type": {"type": "string"},
+        "version": {"$ref": "#/$defs/Version"},
+        "record": {"type": "object"},
+        "tombstone": {"$ref": "#/$defs/Tombstone"},
+        "event": {"$ref": "#/$defs/Event"}
+      },
+      "allOf": [
+        {"if": {"properties": {"op": {"enum": ["created", "updated"]}}}, "then": {"required": ["id", "version", "record"]}},
+        {"if": {"properties": {"op": {"enum": ["ended", "purged"]}}}, "then": {"required": ["id", "version", "tombstone"]}},
+        {"if": {"properties": {"op": {"const": "appended"}}}, "then": {"required": ["event"]}},
+        {"if": {"properties": {"kind": {"const": "event"}}}, "then": {"properties": {"op": {"const": "appended"}}}},
+        {"if": {"properties": {"kind": {"const": "node"}, "op": {"enum": ["created", "updated"]}}, "required": ["kind", "op"]}, "then": {"properties": {"record": {"$ref": "#/$defs/NodeRecord"}}}},
+        {"if": {"properties": {"kind": {"const": "edge"}, "op": {"enum": ["created", "updated"]}}, "required": ["kind", "op"]}, "then": {"properties": {"record": {"$ref": "#/$defs/EdgeRecord"}}}},
+        {"if": {"properties": {"kind": {"const": "part"}}, "required": ["kind"]}, "then": {"required": ["nodeset"]}},
+        {"if": {"properties": {"kind": {"const": "part"}, "op": {"enum": ["created", "updated"]}}, "required": ["kind", "op"]}, "then": {"properties": {"record": {"$ref": "#/$defs/PartRecord"}}}},
+        {"if": {"properties": {"kind": {"const": "value"}, "op": {"enum": ["created", "updated"]}}, "required": ["kind", "op"]}, "then": {"properties": {"record": {"$ref": "#/$defs/ValueRecord"}}}},
+        {"if": {"properties": {"kind": {"const": "nodeset"}, "op": {"enum": ["created", "updated"]}}, "required": ["kind", "op"]}, "then": {"properties": {"record": {"$ref": "#/$defs/NodeSetHead"}}}}
+      ]
+    },
+    "FeedPage": {
+      "type": "object",
+      "required": ["entries", "more", "head", "epoch", "initial_sync"],
+      "properties": {
+        "entries": {"type": "array", "maxItems": 5000, "items": {"$ref": "#/$defs/Entry"}},
+        "next_cursor": {"$ref": "#/$defs/Cursor"},
+        "more": {"type": "boolean"},
+        "head": {"type": "object", "required": ["pos"], "properties": {"pos": {"type": "integer", "minimum": 0}}},
+        "epoch": {"type": "string", "minLength": 1},
+        "initial_sync": {"type": "boolean"}
+      }
+    },
+    "SnapshotItem": {
+      "description": "One record of a snapshot: the state of one record, no op. Kinds of a product profile (e.g. 'prekit.placement') are skipped by a reader that does not know them.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"type": "string"},
+        "id": {"$ref": "#/$defs/Id"},
+        "nodeset": {"type": "string"},
+        "type": {"type": "string"},
+        "version": {"$ref": "#/$defs/Version"},
+        "record": {"type": "object"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"enum": ["node", "edge", "part", "value", "nodeset"]}}, "required": ["kind"]}, "then": {"required": ["id", "version", "record"]}},
+        {"if": {"properties": {"kind": {"const": "part"}}, "required": ["kind"]}, "then": {"required": ["nodeset"]}}
+      ]
+    },
+    "SnapshotPage": {
+      "type": "object",
+      "required": ["records", "snapshot", "epoch"],
+      "properties": {
+        "records": {"type": "array", "maxItems": 5000, "items": {"$ref": "#/$defs/SnapshotItem"}},
+        "snapshot": {"type": "string", "minLength": 1},
+        "epoch": {"type": "string", "minLength": 1},
+        "replace": {"const": true, "description": "Present on every page of a replacing snapshot (snapshot?replace=true), absent otherwise."},
+        "done": {"const": true},
+        "next_cursor": {"$ref": "#/$defs/Cursor"},
+        "feed_cursor": {"$ref": "#/$defs/Cursor"}
+      },
+      "allOf": [
+        {"if": {"required": ["done"]}, "then": {"required": ["feed_cursor"], "not": {"required": ["next_cursor"]}}, "else": {"required": ["next_cursor"]}}
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "required": ["code", "detail"],
+      "properties": {
+        "code": {"type": "string"},
+        "detail": {"type": "string"},
+        "errors": {"type": "object"},
+        "resync": {"const": true},
+        "domains": {"type": "array", "items": {"type": "string"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"code": {"enum": ["cursor_expired", "store_changed", "scope_widened"]}}, "required": ["code"]}, "then": {"required": ["resync"]}},
+        {"if": {"properties": {"code": {"const": "scope_widened"}}, "required": ["code"]}, "then": {"required": ["domains"]}}
+      ]
+    }
+  }
+}

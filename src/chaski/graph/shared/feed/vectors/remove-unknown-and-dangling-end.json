@@ -1,0 +1,194 @@
+{
+ "format": "feed-vector/1",
+ "id": "remove-unknown-and-dangling-end",
+ "core": true,
+ "source": "20 §3.7 rules 2, 3, 4",
+ "description": "Removing an unknown id, an edge whose end is unknown and a value of an unknown node are not errors. The edge becomes effective when its end arrives.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "edge",
+      "op": "ended",
+      "id": "01JFE200000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "tombstone": {
+       "id": "01JFE200000000000000000000",
+       "kind": "edge",
+       "type": "core.contains",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "reason": "ended",
+       "at": "2026-12-14T10:00:00.000Z"
+      }
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "edge",
+      "op": "created",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 3
+      },
+      "record": {
+       "id": "01JFE100000000000000000000",
+       "type": "core.contains",
+       "from": "01JFNA00000000000000000000",
+       "to": "01JFNC00000000000000000000",
+       "properties": {},
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 3
+       }
+      }
+     },
+     {
+      "pos": 4,
+      "tx": 4,
+      "kind": "value",
+      "op": "created",
+      "id": "01JFNPARAM0000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 4
+      },
+      "record": {
+       "id": "01JFNPARAM0000000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 4
+       },
+       "value": 7.5,
+       "at": "2026-12-14T10:00:00.000Z"
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 4
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "observe": {
+    "effective_edges": []
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 5,
+      "tx": 5,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNC00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 5
+      },
+      "record": {
+       "id": "01JFNC00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 5
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 5
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    1,
+    2
+   ],
+   "edge/01JFE100000000000000000000": [
+    0,
+    1,
+    3
+   ],
+   "value/01JFNPARAM0000000000000000": [
+    0,
+    1,
+    4
+   ],
+   "node/01JFNC00000000000000000000": [
+    0,
+    1,
+    5
+   ]
+  },
+  "effective_edges": [
+   "01JFE100000000000000000000"
+  ]
+ }
+}

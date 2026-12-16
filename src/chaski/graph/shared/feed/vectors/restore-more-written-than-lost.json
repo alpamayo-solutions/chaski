@@ -1,0 +1,73 @@
+{
+ "format": "cursor-check/1",
+ "id": "restore-more-written-than-lost",
+ "core": true,
+ "source": "20 §3.6 (example of review 26), §3.15.1 step 5",
+ "description": "The reader stood at 1000. The instance was restored to 800 and wrote 300 entries since, so another entry stands at 1000 now: step 5. A reader at 500, before the restore point, reads on (rule 5).",
+ "route_kind": "feed",
+ "instance": {
+  "scope": "01JFINSTTOP000000000000000",
+  "epoch": "e1",
+  "gen": 5,
+  "head": 1100,
+  "oldest": 100,
+  "entries": {
+   "100": "c0c0c0c0c0c0c0c0",
+   "500": "a5a5a5a5a5a5a5a5",
+   "1000": "d2d2d2d2d2d2d2d2"
+  }
+ },
+ "cases": [
+  {
+   "name": "behind-restore",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 1000,
+    "h8": "b1b1b1b1b1b1b1b1"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "store_changed",
+    "resync": true,
+    "finding": "store_regressed"
+   }
+  },
+  {
+   "name": "before-restore",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 200
+   }
+  }
+ ],
+ "expect_after": {
+  "epoch": "e1",
+  "findings": 1
+ }
+}

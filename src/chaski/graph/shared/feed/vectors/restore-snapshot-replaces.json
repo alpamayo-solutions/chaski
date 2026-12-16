@@ -1,0 +1,250 @@
+{
+ "format": "feed-vector/1",
+ "id": "restore-snapshot-replaces",
+ "core": true,
+ "source": "20 §3.5 'Anwenden ohne Versionsvergleich', §3.6, §3.15.1 rule 4",
+ "description": "The reader holds a node at (gen 0, seq 950). The issuing instance was restored; the next call answers 410 store_changed. The reader asks for snapshot?replace=true itself; every page carries replace: true and replaces without comparing versions, so (gen 0, seq 500) holds afterwards, and what the snapshot did not name is removed. From the stream after K rule 1 holds again.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 940,
+      "tx": 940,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 0,
+       "seq": 940
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 0,
+        "seq": 940
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 950,
+      "tx": 950,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 0,
+       "seq": 950
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "lost",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 0,
+        "seq": 950
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 951,
+      "tx": 951,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 0,
+       "seq": 951
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 0,
+        "seq": 951
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.p951",
+    "more": false,
+    "head": {
+     "pos": 951
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "error": {
+    "status": 410,
+    "body": {
+     "code": "store_changed",
+     "detail": "the stream changed",
+     "resync": true
+    }
+   }
+  },
+  {
+   "snapshot": {
+    "records": [
+     {
+      "kind": "node",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 0,
+       "seq": 400
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 0,
+        "seq": 400
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "snapshot": "s9",
+    "epoch": "e1",
+    "replace": true,
+    "next_cursor": "gs2.n"
+   }
+  },
+  {
+   "snapshot": {
+    "records": [
+     {
+      "kind": "node",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 0,
+       "seq": 500
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "restored",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 0,
+        "seq": 500
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "snapshot": "s9",
+    "epoch": "e1",
+    "replace": true,
+    "done": true,
+    "feed_cursor": "gf2.k600"
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 601,
+      "tx": 601,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 0,
+       "seq": 499
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 0,
+        "seq": 499
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 601
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    0,
+    500
+   ]
+  },
+  "records": {
+   "node/01JFNA00000000000000000000": {
+    "id": "01JFNA00000000000000000000",
+    "type": "core.work_unit",
+    "display_name": "restored",
+    "owned_by": "01JFINSTLEAF00000000000000",
+    "version": {
+     "hn": 0,
+     "gen": 0,
+     "seq": 500
+    },
+    "created_at": "2026-12-14T10:00:00.000Z",
+    "updated_at": "2026-12-14T10:00:00.000Z",
+    "properties": {}
+   }
+  },
+  "actions": [
+   {
+    "do": "snapshot",
+    "replace": true
+   }
+  ]
+ }
+}

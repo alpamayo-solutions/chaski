@@ -1,0 +1,25 @@
+{
+ "format": "record-vector/1",
+ "id": "placement-fallback",
+ "core": false,
+ "source": "20 §1.2 'Kanonischer record' (M20-1), README §3",
+ "description": "Place row of a node not placed: no parent and no edge; the access parent is the fallback step, the instance node of its owner (G21-R1).",
+ "kind": "prekit.placement",
+ "value": {
+  "view": "core.namespace",
+  "placed": false,
+  "access_parent": "01JFINSTLEAF00000000000000",
+  "depth": 1,
+  "unique_name": "Loose",
+  "kind": "_SystemElement"
+ },
+ "forbidden_fields": [
+  "parts",
+  "state",
+  "ends",
+  "effective",
+  "path",
+  "topic"
+ ],
+ "bytes": "{\"access_parent\":\"01JFINSTLEAF00000000000000\",\"depth\":1,\"kind\":\"_SystemElement\",\"placed\":false,\"unique_name\":\"Loose\",\"view\":\"core.namespace\"}"
+}

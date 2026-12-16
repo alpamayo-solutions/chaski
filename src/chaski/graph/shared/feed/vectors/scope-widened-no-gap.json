@@ -1,0 +1,261 @@
+{
+ "format": "feed-vector/1",
+ "id": "scope-widened-no-gap",
+ "core": true,
+ "source": "20 §3.5 'Teil-Abzug' (35-B20-1), §3.8",
+ "description": "The reader stands at p0 with domain A. 410 scope_widened names domain B. The reader takes the partial snapshot from its old cursor for B (marker K' = p0); it removes nothing it held. From p0 on the stream brings the change in A between p0 and the end of the partial snapshot, and B's record changed during the partial snapshot arrives exactly in its newest version.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 100,
+      "tx": 100,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 100
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 100
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 101,
+      "tx": 101,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNC00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 101
+      },
+      "record": {
+       "id": "01JFNC00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 101
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.p0",
+    "more": false,
+    "head": {
+     "pos": 101
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "error": {
+    "status": 410,
+    "body": {
+     "code": "scope_widened",
+     "detail": "domain d.b is readable now",
+     "resync": true,
+     "domains": [
+      "d.b"
+     ]
+    }
+   }
+  },
+  {
+   "snapshot": {
+    "records": [
+     {
+      "kind": "node",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 90
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 90
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "snapshot": "s3",
+    "epoch": "e1",
+    "done": true,
+    "feed_cursor": "gf2.p0b"
+   },
+   "request": {
+    "from": "gf2.p0",
+    "domains": [
+     "d.b"
+    ]
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 102,
+      "tx": 102,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 102
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 102
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 103,
+      "tx": 103,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 103
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 103
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 103
+    },
+    "epoch": "e1",
+    "initial_sync": true
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 104,
+      "tx": 104,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 90
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 90
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 104
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    1,
+    102
+   ],
+   "node/01JFNB00000000000000000000": [
+    0,
+    1,
+    103
+   ],
+   "node/01JFNC00000000000000000000": [
+    0,
+    1,
+    101
+   ]
+  },
+  "actions": [
+   {
+    "do": "snapshot",
+    "from": "gf2.p0",
+    "domains": [
+     "d.b"
+    ]
+   }
+  ]
+ }
+}

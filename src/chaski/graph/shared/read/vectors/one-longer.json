@@ -1,0 +1,99 @@
+{
+ "format": "path-vector/1",
+ "id": "one-longer",
+ "core": true,
+ "source": "20 §1.4 R15 (Entscheidung 56); Khipu tests/test_graph_handles.py:95",
+ "description": "The shortest path and the path one step longer over another type sequence. Paths of length k first, then k + 1; among one length the first by ids on the path; different type sequences only.",
+ "graph": {
+  "nodes": [
+   "01JFPA00000000000000000000",
+   "01JFPB00000000000000000000",
+   "01JFPC00000000000000000000",
+   "01JFPD00000000000000000000"
+  ],
+  "edges": [
+   {
+    "id": "01JFPE10000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPA00000000000000000000",
+    "to": "01JFPB00000000000000000000"
+   },
+   {
+    "id": "01JFPE20000000000000000000",
+    "type": "acquisition.bound_to",
+    "from": "01JFPB00000000000000000000",
+    "to": "01JFPD00000000000000000000"
+   },
+   {
+    "id": "01JFPE30000000000000000000",
+    "type": "core.references",
+    "from": "01JFPA00000000000000000000",
+    "to": "01JFPC00000000000000000000"
+   },
+   {
+    "id": "01JFPE40000000000000000000",
+    "type": "core.references",
+    "from": "01JFPC00000000000000000000",
+    "to": "01JFPB00000000000000000000"
+   },
+   {
+    "id": "01JFPE50000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPC00000000000000000000",
+    "to": "01JFPD00000000000000000000"
+   }
+  ]
+ },
+ "query": {
+  "from": "01JFPA00000000000000000000",
+  "to": "01JFPD00000000000000000000",
+  "max_hops": 4,
+  "alternatives": 2
+ },
+ "expect": {
+  "hops": 2,
+  "paths": [
+   {
+    "hops": 2,
+    "sequence": "core.contains> acquisition.bound_to>",
+    "nodes": [
+     "01JFPA00000000000000000000",
+     "01JFPB00000000000000000000",
+     "01JFPD00000000000000000000"
+    ],
+    "edges": [
+     "01JFPE10000000000000000000",
+     "01JFPE20000000000000000000"
+    ]
+   },
+   {
+    "hops": 2,
+    "sequence": "core.references> core.contains>",
+    "nodes": [
+     "01JFPA00000000000000000000",
+     "01JFPC00000000000000000000",
+     "01JFPD00000000000000000000"
+    ],
+    "edges": [
+     "01JFPE30000000000000000000",
+     "01JFPE50000000000000000000"
+    ]
+   },
+   {
+    "hops": 3,
+    "sequence": "core.contains> core.references< core.contains>",
+    "nodes": [
+     "01JFPA00000000000000000000",
+     "01JFPB00000000000000000000",
+     "01JFPC00000000000000000000",
+     "01JFPD00000000000000000000"
+    ],
+    "edges": [
+     "01JFPE10000000000000000000",
+     "01JFPE40000000000000000000",
+     "01JFPE50000000000000000000"
+    ]
+   }
+  ]
+ }
+}

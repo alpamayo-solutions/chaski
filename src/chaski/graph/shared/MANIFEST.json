@@ -1,0 +1,18 @@
+{
+  "package": "prekit-shared-nodesets",
+  "version": "1.0.0",
+  "format": "nodeset/1",
+  "note": "The neutral NodeSets of the shared package. They load without any other NodeSet. Each hash is the document hash of the NodeSet format (canonical form, section 15), not a hash of the file bytes.",
+  "files": {
+    "core.json": {
+      "nodeset": "core",
+      "version": "1.0.0",
+      "hash": "sha256:19ef3871823e58342234bad7c745727fda2a916587f6b6472b6eef54bb323c38"
+    },
+    "isa95.json": {
+      "nodeset": "isa95",
+      "version": "2.0.0",
+      "hash": "sha256:9bd21196a51676559b156b14b0cfe056804e2e1a5054e8570fd151140002d283"
+    }
+  }
+}

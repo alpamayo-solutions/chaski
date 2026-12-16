@@ -1,0 +1,154 @@
+{
+ "format": "feed-vector/1",
+ "id": "version-order-hn-first",
+ "core": true,
+ "source": "20 §1.2 (version), §3.7 rule 1; store vectors version-compare",
+ "description": "Versions compare over (hn, gen, seq) in that order: a higher hn wins over a higher gen and seq; an equal version is not applied again.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 5,
+       "seq": 900
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "old",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 5,
+        "seq": 900
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 1,
+       "gen": 0,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "new",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 1,
+        "gen": 0,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 9,
+       "seq": 9999
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "stale",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 9,
+        "seq": 9999
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 4,
+      "tx": 4,
+      "kind": "node",
+      "op": "updated",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 1,
+       "gen": 0,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "same",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 1,
+        "gen": 0,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 4
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    1,
+    0,
+    1
+   ]
+  },
+  "records": {
+   "node/01JFNA00000000000000000000": {
+    "id": "01JFNA00000000000000000000",
+    "type": "core.work_unit",
+    "display_name": "new",
+    "owned_by": "01JFINSTLEAF00000000000000",
+    "version": {
+     "hn": 1,
+     "gen": 0,
+     "seq": 1
+    },
+    "created_at": "2026-12-14T10:00:00.000Z",
+    "updated_at": "2026-12-14T10:00:00.000Z",
+    "properties": {}
+   }
+  }
+ }
+}

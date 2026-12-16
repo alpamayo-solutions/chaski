@@ -55,6 +55,7 @@ class FakeDoor:
         self.entries = list(entries or [])
         self.published: list[tuple[str, str]] = []
         self.kv_calls = 0
+        self.watched: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
         self.fetch_calls: list[dict] = []
         self.acked: list[tuple[str, str, int]] = []
         self.deleted: list[tuple[str, str]] = []
@@ -97,6 +98,7 @@ class FakeDoor:
 
     def watch(self, streams, *, interval_ms=None, contracts=(), stop=None):
         """No hints: the connection ends at once (tests ring by hand)."""
+        self.watched.append((tuple(streams), tuple(contracts)))
         return iter(())
 
     def ack(self, stream, cursor, offset) -> bool:

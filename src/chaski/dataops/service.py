@@ -1536,6 +1536,7 @@ class DataOpsService(Service):
             signal_triggers,
             health=self.handler_health,
             reject=self.reject,
+            watches=self._stream_watches,
         )
 
     def _execute_commands(self, instances: list[Producer]) -> commands.CommandExecutor | None:

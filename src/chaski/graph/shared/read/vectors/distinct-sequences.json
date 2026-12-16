@@ -1,0 +1,65 @@
+{
+ "format": "path-vector/1",
+ "id": "distinct-sequences",
+ "core": true,
+ "source": "20 §1.4 R15",
+ "description": "Two shortest paths with the same type sequence: only the first (by node ids) comes; no alternative with another sequence exists, so one path.",
+ "graph": {
+  "nodes": [
+   "01JFPA00000000000000000000",
+   "01JFPB00000000000000000000",
+   "01JFPC00000000000000000000",
+   "01JFPD00000000000000000000"
+  ],
+  "edges": [
+   {
+    "id": "01JFPG10000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPA00000000000000000000",
+    "to": "01JFPB00000000000000000000"
+   },
+   {
+    "id": "01JFPG20000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPA00000000000000000000",
+    "to": "01JFPC00000000000000000000"
+   },
+   {
+    "id": "01JFPG30000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPB00000000000000000000",
+    "to": "01JFPD00000000000000000000"
+   },
+   {
+    "id": "01JFPG40000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPC00000000000000000000",
+    "to": "01JFPD00000000000000000000"
+   }
+  ]
+ },
+ "query": {
+  "from": "01JFPA00000000000000000000",
+  "to": "01JFPD00000000000000000000",
+  "max_hops": 4,
+  "alternatives": 2
+ },
+ "expect": {
+  "hops": 2,
+  "paths": [
+   {
+    "hops": 2,
+    "sequence": "core.contains> core.contains>",
+    "nodes": [
+     "01JFPA00000000000000000000",
+     "01JFPB00000000000000000000",
+     "01JFPD00000000000000000000"
+    ],
+    "edges": [
+     "01JFPG10000000000000000000",
+     "01JFPG30000000000000000000"
+    ]
+   }
+  ]
+ }
+}

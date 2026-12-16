@@ -1,0 +1,470 @@
+{
+ "format": "feed-vector/1",
+ "id": "replay-at-least-once",
+ "core": true,
+ "source": "20 §3.7 rules 1, 2, 6",
+ "description": "Delivery is at least once: the reader wrote its cursor behind the data and gets three pages again. Rule 1 skips every entry whose version is not higher than the held one, also after a removal: the replayed 'created' does not bring the ended edge back, not even between the replayed pages. A late event comes as 'appended' and is taken once, also when it arrives twice or was carried before (rule 6, by ev).",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "event": {
+       "ev": "01JFEVA1000000000000000000",
+       "change": "created",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "edge",
+      "op": "created",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 3
+      },
+      "record": {
+       "id": "01JFE100000000000000000000",
+       "type": "core.contains",
+       "from": "01JFNA00000000000000000000",
+       "to": "01JFNB00000000000000000000",
+       "properties": {},
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 3
+       }
+      },
+      "event": {
+       "ev": "01JFEVE1000000000000000000",
+       "change": "created",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 3
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 4,
+      "tx": 4,
+      "kind": "edge",
+      "op": "ended",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 4
+      },
+      "tombstone": {
+       "id": "01JFE100000000000000000000",
+       "kind": "edge",
+       "type": "core.contains",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 4
+       },
+       "reason": "ended",
+       "at": "2026-12-14T10:00:00.000Z"
+      },
+      "event": {
+       "ev": "01JFEVE1END000000000000000",
+       "change": "ended",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 4
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 5,
+      "tx": 5,
+      "kind": "event",
+      "op": "appended",
+      "event": {
+       "ev": "01JFEVLATE0000000000000000",
+       "change": "updated",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     },
+     {
+      "pos": 6,
+      "tx": 6,
+      "kind": "event",
+      "op": "appended",
+      "event": {
+       "ev": "01JFEVA1000000000000000000",
+       "change": "created",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 6
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "event": {
+       "ev": "01JFEVA1000000000000000000",
+       "change": "created",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "edge",
+      "op": "created",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 3
+      },
+      "record": {
+       "id": "01JFE100000000000000000000",
+       "type": "core.contains",
+       "from": "01JFNA00000000000000000000",
+       "to": "01JFNB00000000000000000000",
+       "properties": {},
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 3
+       }
+      },
+      "event": {
+       "ev": "01JFEVE1000000000000000000",
+       "change": "created",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 3
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "observe": {
+    "state": {
+     "node/01JFNA00000000000000000000": [
+      0,
+      1,
+      1
+     ],
+     "node/01JFNB00000000000000000000": [
+      0,
+      1,
+      2
+     ]
+    },
+    "effective_edges": []
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 4,
+      "tx": 4,
+      "kind": "edge",
+      "op": "ended",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 4
+      },
+      "tombstone": {
+       "id": "01JFE100000000000000000000",
+       "kind": "edge",
+       "type": "core.contains",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 4
+       },
+       "reason": "ended",
+       "at": "2026-12-14T10:00:00.000Z"
+      },
+      "event": {
+       "ev": "01JFEVE1END000000000000000",
+       "change": "ended",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 4
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 5,
+      "tx": 5,
+      "kind": "event",
+      "op": "appended",
+      "event": {
+       "ev": "01JFEVLATE0000000000000000",
+       "change": "updated",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     },
+     {
+      "pos": 6,
+      "tx": 6,
+      "kind": "event",
+      "op": "appended",
+      "event": {
+       "ev": "01JFEVA1000000000000000000",
+       "change": "created",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 6
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    1,
+    1
+   ],
+   "node/01JFNB00000000000000000000": [
+    0,
+    1,
+    2
+   ]
+  },
+  "events": [
+   "01JFEVA1000000000000000000",
+   "01JFEVE1000000000000000000",
+   "01JFEVE1END000000000000000",
+   "01JFEVLATE0000000000000000"
+  ],
+  "ends": {
+   "edge/01JFE100000000000000000000": {
+    "at": "2026-12-14T10:00:00.000Z"
+   }
+  }
+ }
+}

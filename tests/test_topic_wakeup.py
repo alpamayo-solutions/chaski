@@ -1,4 +1,6 @@
-from chaski.topic_wakeup import TopicWakeup
+import pytest
+
+from chaski.topic_wakeup import RECORD_STREAMS, TopicWakeup, streams_for
 
 
 class Client:
@@ -95,27 +97,91 @@ class Message:
         self.topic = topic
 
 
-def test_a_wildcard_filter_rings_for_every_topic_it_matches():
-    # The fanout looked the message's concrete topic up among the subscribed
-    # filters; a filter with + or # never matched and never rang.
-    client, fanout = _hub_client()
-    scope = "prekit/v1/_Signal/+/Hygentile/#"
-    wake, other = TopicWakeup(fanout, [scope]), TopicWakeup(fanout, [A])
-    assert client.subscribed == {scope: 1, A: 1}
-    for topic in ("prekit/v1/_Signal/edge-2/Hygentile/M2/state", "prekit/v1/_Signal/hub/Hygentile"):
-        seen, quiet = wake.bell.generation, other.bell.generation
-        client.callbacks[scope](client, None, Message(topic))
-        assert wake.bell.generation > seen, topic
-        assert other.bell.generation == quiet, topic
+class _Watch:
+    def __init__(self, streams, contracts, on_change):
+        self.streams, self.contracts, self.on_change = streams, contracts, on_change
+        self.closed = False
+
+    def close(self):
+        self.closed = True
 
 
-def test_a_wildcard_filter_does_not_ring_for_a_topic_outside_it():
+def _hints():
+    from chaski.topic_wakeup import WideHints
+
+    opened: list[_Watch] = []
+
+    def factory(streams, contracts, on_change):
+        opened.append(_Watch(streams, contracts, on_change))
+        return opened[-1]
+
+    return WideHints(door=None, watch_factory=factory), opened
+
+
+SCOPE = "prekit/v1/_Signal/+/Hygentile/#"
+
+
+def test_a_filter_without_a_door_is_refused():
+    from chaski.topic_wakeup import WideSubscriptionRefused
+
+    client = Client()
+    with pytest.raises(WideSubscriptionRefused):
+        TopicWakeup(client, [SCOPE])
+    assert client.subscribed == {}
+
+
+def test_a_filter_is_never_subscribed_over_mqtt_it_rings_on_door_hints():
+    # Z3: a '#' subscription takes the node's whole delivery load; the bell
+    # rings on the door's stream hints for the filter's contract instead.
     client, fanout = _hub_client()
-    scope, plus = "prekit/v1/_Signal/+/Hygentile/#", "prekit/v1/_Metric/+/M/state"
-    wake = TopicWakeup(fanout, [scope, plus])
+    hints, opened = _hints()
+    wake, other = TopicWakeup(fanout, [SCOPE, A], hints=hints), TopicWakeup(fanout, [B], hints=hints)
+    assert client.subscribed == {A: 1, B: 1}
+    assert [(w.streams, w.contracts) for w in opened] == [(RECORD_STREAMS, ("_Signal",))]
+    seen, quiet = wake.bell.generation, other.bell.generation
+    opened[0].on_change(())
+    assert wake.bell.generation > seen
+    assert other.bell.generation == quiet
+
+
+@pytest.mark.parametrize(
+    ("topic_filter", "streams", "contracts"),
+    [
+        ("prekit/v1/_Metric/+/M/state", ("metrics",), ()),
+        ("colca/v1/_Signal/+/Line/#", RECORD_STREAMS, ("_Signal",)),
+        ("colca/v1/+/N/#", ("metrics", *RECORD_STREAMS), ()),
+        ("#", ("metrics", *RECORD_STREAMS), ()),
+    ],
+)
+def test_a_filter_maps_to_the_streams_of_its_contract(topic_filter, streams, contracts):
+    assert streams_for(topic_filter) == (streams, contracts)
+
+
+def test_filters_of_one_contract_share_one_hint_watch_closed_by_the_last():
+    _client, fanout = _hub_client()
+    hints, opened = _hints()
+    first = TopicWakeup(fanout, [SCOPE], hints=hints)
+    second = TopicWakeup(fanout, ["prekit/v1/_Signal/+/Other/#"], hints=hints)
+    assert len(opened) == 1
+    first.close()
+    assert not opened[0].closed
+    second.close()
+    assert opened[0].closed
+
+
+def test_rebind_moves_a_filter_from_hints_to_nothing():
+    _client, fanout = _hub_client()
+    hints, opened = _hints()
+    wake = TopicWakeup(fanout, [SCOPE], hints=hints)
+    wake.rebind([A])
+    assert opened[0].closed
+
+
+def test_an_exact_topic_does_not_ring_for_another():
+    client, fanout = _hub_client()
+    wake = TopicWakeup(fanout, [A])
     seen = wake.bell.generation
-    for topic in ("prekit/v1/_Signal/edge-2/Other/M2/state", "prekit/v1/_Metric/N/M/sub/state"):
-        client.callbacks[scope](client, None, Message(topic))
+    client.callbacks[A](client, None, Message(B))
     assert wake.bell.generation == seen
-    client.callbacks[plus](client, None, Message("prekit/v1/_Metric/N/M/state"))
+    client.callbacks[A](client, None, Message(A))
     assert wake.bell.generation > seen

@@ -33,6 +33,10 @@ dataops = [
 node = [
   "colcad>=0.32.1,<0.47",
 ]
+# PREKIT on top of chaski (chaski.prekit): its stream profile, binding guard,
+# catalogue as data points and replay done message. No dependency of its own;
+# the core never imports it (B51, B60).
+prekit = []
 test = [
   "pytest>=8.4,<10",
   "pytest-xdist>=3.8,<4",
@@ -63,6 +67,11 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+# The shared package (NodeSets core and isa95, shared core of the read
+# contract) ships inside the wheel; chaski.graph.nodeset checks its hashes.
+"chaski.graph" = ["shared/*.json", "shared/*/*.json", "shared/*/*.md", "shared/*/vectors/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

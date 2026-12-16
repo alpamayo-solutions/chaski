@@ -1,0 +1,82 @@
+{
+ "format": "path-vector/1",
+ "id": "one-longer-only-next",
+ "core": true,
+ "source": "20 §1.4 R15",
+ "description": "One shortest path; the alternative is exactly one step longer with another type sequence; a path two steps longer never comes.",
+ "graph": {
+  "nodes": [
+   "01JFPA00000000000000000000",
+   "01JFPB00000000000000000000",
+   "01JFPC00000000000000000000",
+   "01JFPD00000000000000000000"
+  ],
+  "edges": [
+   {
+    "id": "01JFPF10000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPA00000000000000000000",
+    "to": "01JFPD00000000000000000000"
+   },
+   {
+    "id": "01JFPF20000000000000000000",
+    "type": "core.references",
+    "from": "01JFPA00000000000000000000",
+    "to": "01JFPB00000000000000000000"
+   },
+   {
+    "id": "01JFPF30000000000000000000",
+    "type": "core.references",
+    "from": "01JFPB00000000000000000000",
+    "to": "01JFPD00000000000000000000"
+   },
+   {
+    "id": "01JFPF40000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPB00000000000000000000",
+    "to": "01JFPC00000000000000000000"
+   },
+   {
+    "id": "01JFPF50000000000000000000",
+    "type": "core.contains",
+    "from": "01JFPC00000000000000000000",
+    "to": "01JFPD00000000000000000000"
+   }
+  ]
+ },
+ "query": {
+  "from": "01JFPA00000000000000000000",
+  "to": "01JFPD00000000000000000000",
+  "max_hops": 4,
+  "alternatives": 2
+ },
+ "expect": {
+  "hops": 1,
+  "paths": [
+   {
+    "hops": 1,
+    "sequence": "core.contains>",
+    "nodes": [
+     "01JFPA00000000000000000000",
+     "01JFPD00000000000000000000"
+    ],
+    "edges": [
+     "01JFPF10000000000000000000"
+    ]
+   },
+   {
+    "hops": 2,
+    "sequence": "core.references> core.references>",
+    "nodes": [
+     "01JFPA00000000000000000000",
+     "01JFPB00000000000000000000",
+     "01JFPD00000000000000000000"
+    ],
+    "edges": [
+     "01JFPF20000000000000000000",
+     "01JFPF30000000000000000000"
+    ]
+   }
+  ]
+ }
+}

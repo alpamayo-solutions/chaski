@@ -1,0 +1,50 @@
+{
+ "format": "cursor-check/1",
+ "id": "restore-fewer-written",
+ "core": true,
+ "source": "20 §3.6, §3.15.1 step 4",
+ "description": "Restored to 800 and fewer than 200 entries written since: the reader's 1000 is above the head, step 4.",
+ "route_kind": "feed",
+ "instance": {
+  "scope": "01JFINSTTOP000000000000000",
+  "epoch": "e1",
+  "gen": 5,
+  "head": 900,
+  "oldest": 100,
+  "entries": {
+   "100": "c0c0c0c0c0c0c0c0",
+   "500": "a5a5a5a5a5a5a5a5"
+  }
+ },
+ "cases": [
+  {
+   "name": "above-head",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 1000,
+    "h8": "b1b1b1b1b1b1b1b1"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "store_changed",
+    "resync": true,
+    "finding": "store_regressed"
+   }
+  }
+ ],
+ "expect_after": {
+  "epoch": "e1",
+  "findings": 1
+ }
+}

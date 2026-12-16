@@ -1,0 +1,1372 @@
+{
+  "format": "nodeset/1",
+  "key": "core",
+  "uri": "urn:prekit:nodeset:core",
+  "version": "1.0.0",
+  "label": {
+    "en": "Core",
+    "de": "Kern"
+  },
+  "description": {
+    "en": "The neutral core of the shared package: elements, the ISA-95 equipment hierarchy, signals, parameters, documents, groups and grants, external systems and their objects.",
+    "de": "Der neutrale Kern des gemeinsamen Pakets: Elemente, die ISA-95-Anlagenhierarchie, Signale, Parameter, Dokumente, Gruppen und Berechtigungen, externe Systeme und ihre Objekte."
+  },
+  "domain": "core.plant_model",
+  "domains": [
+    {
+      "key": "core.plant_model",
+      "label": {
+        "en": "Plant",
+        "de": "Anlage"
+      },
+      "description": {
+        "en": "The plant model: elements, the ISA-95 levels, signals, parameters and documents.",
+        "de": "Das Anlagenmodell: Elemente, die ISA-95-Ebenen, Signale, Parameter und Dokumente."
+      }
+    },
+    {
+      "key": "core.security",
+      "label": {
+        "en": "Security",
+        "de": "Sicherheit"
+      },
+      "description": {
+        "en": "Groups and the rights given to them.",
+        "de": "Gruppen und die Rechte, die ihnen gegeben sind."
+      }
+    },
+    {
+      "key": "core.integration",
+      "label": {
+        "en": "Integration",
+        "de": "Integration"
+      },
+      "description": {
+        "en": "External systems and their objects.",
+        "de": "Externe Systeme und ihre Objekte."
+      }
+    }
+  ],
+  "node_types": [
+    {
+      "key": "core.element",
+      "label": {
+        "en": "Element",
+        "de": "Element"
+      },
+      "plural": {
+        "en": "Elements",
+        "de": "Elemente"
+      },
+      "description": {
+        "en": "A place in the plant model that is no level of the equipment hierarchy, such as a folder.",
+        "de": "Ein Ort im Anlagenmodell, der keine Ebene der Anlagenhierarchie ist, etwa ein Ordner."
+      },
+      "icon": "category",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.signal",
+      "label": {
+        "en": "Signal",
+        "de": "Signal"
+      },
+      "plural": {
+        "en": "Signals",
+        "de": "Signale"
+      },
+      "description": {
+        "en": "A measured or computed value over time, such as a temperature.",
+        "de": "Ein gemessener oder berechneter Wert über die Zeit, etwa eine Temperatur."
+      },
+      "icon": "sensors",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "traits": [
+        "samples"
+      ],
+      "properties": [
+        {
+          "key": "data_type",
+          "label": {
+            "en": "Data type",
+            "de": "Datentyp"
+          },
+          "data_type": "enum",
+          "enum": [
+            {
+              "key": "int",
+              "label": {
+                "en": "Integer",
+                "de": "Ganzzahl"
+              }
+            },
+            {
+              "key": "float",
+              "label": {
+                "en": "Decimal number",
+                "de": "Dezimalzahl"
+              }
+            },
+            {
+              "key": "string",
+              "label": {
+                "en": "Text",
+                "de": "Text"
+              }
+            },
+            {
+              "key": "boolean",
+              "label": {
+                "en": "Yes/no",
+                "de": "Ja/Nein"
+              }
+            },
+            {
+              "key": "datetime",
+              "label": {
+                "en": "Date and time",
+                "de": "Datum und Zeit"
+              }
+            },
+            {
+              "key": "json",
+              "label": {
+                "en": "JSON",
+                "de": "JSON"
+              }
+            },
+            {
+              "key": "int_array",
+              "label": {
+                "en": "List of integers",
+                "de": "Liste von Ganzzahlen"
+              }
+            },
+            {
+              "key": "float_array",
+              "label": {
+                "en": "List of decimal numbers",
+                "de": "Liste von Dezimalzahlen"
+              }
+            },
+            {
+              "key": "string_array",
+              "label": {
+                "en": "List of texts",
+                "de": "Liste von Texten"
+              }
+            },
+            {
+              "key": "boolean_array",
+              "label": {
+                "en": "List of yes/no",
+                "de": "Liste von Ja/Nein"
+              }
+            },
+            {
+              "key": "datetime_array",
+              "label": {
+                "en": "List of dates and times",
+                "de": "Liste von Datum und Zeit"
+              }
+            }
+          ],
+          "required": true
+        },
+        {
+          "key": "index_type",
+          "label": {
+            "en": "Index",
+            "de": "Index"
+          },
+          "description": {
+            "en": "What a value is indexed by: time, a number, or nothing",
+            "de": "Wonach ein Wert indiziert ist: Zeit, eine Zahl oder nichts"
+          },
+          "data_type": "enum",
+          "enum": [
+            {
+              "key": "time",
+              "label": {
+                "en": "Time",
+                "de": "Zeit"
+              }
+            },
+            {
+              "key": "numerical",
+              "label": {
+                "en": "Number",
+                "de": "Zahl"
+              }
+            },
+            {
+              "key": "none",
+              "label": {
+                "en": "None",
+                "de": "Keiner"
+              }
+            }
+          ]
+        },
+        {
+          "key": "unit",
+          "label": {
+            "en": "Unit",
+            "de": "Einheit"
+          },
+          "data_type": "text"
+        },
+        {
+          "key": "precision",
+          "label": {
+            "en": "Decimal places",
+            "de": "Nachkommastellen"
+          },
+          "data_type": "integer"
+        },
+        {
+          "key": "min_value",
+          "label": {
+            "en": "Minimum",
+            "de": "Minimum"
+          },
+          "data_type": "number"
+        },
+        {
+          "key": "max_value",
+          "label": {
+            "en": "Maximum",
+            "de": "Maximum"
+          },
+          "data_type": "number"
+        },
+        {
+          "key": "process_tolerance",
+          "label": {
+            "en": "Process tolerance",
+            "de": "Prozesstoleranz"
+          },
+          "data_type": "number"
+        },
+        {
+          "key": "value_definitions",
+          "label": {
+            "en": "Value meanings",
+            "de": "Wertbedeutungen"
+          },
+          "description": {
+            "en": "A label for each raw value, such as 1 = running",
+            "de": "Eine Bezeichnung je Rohwert, etwa 1 = läuft"
+          },
+          "data_type": "json"
+        },
+        {
+          "key": "semantic_tag",
+          "label": {
+            "en": "Meaning",
+            "de": "Bedeutung"
+          },
+          "description": {
+            "en": "What the signal measures, as a key such as temperature",
+            "de": "Was das Signal misst, als Schlüssel wie temperature"
+          },
+          "data_type": "text"
+        }
+      ]
+    },
+    {
+      "key": "core.parameter",
+      "label": {
+        "en": "Parameter",
+        "de": "Parameter"
+      },
+      "plural": {
+        "en": "Parameters",
+        "de": "Parameter"
+      },
+      "description": {
+        "en": "A value that is set during operation, such as a target temperature or a price.",
+        "de": "Ein Wert, der im Betrieb gesetzt wird, etwa eine Solltemperatur oder ein Preis."
+      },
+      "icon": "tune",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "traits": [
+        "settable"
+      ],
+      "properties": [
+        {
+          "key": "data_type",
+          "label": {
+            "en": "Data type",
+            "de": "Datentyp"
+          },
+          "data_type": "enum",
+          "enum": [
+            {
+              "key": "float64",
+              "label": {
+                "en": "Decimal number",
+                "de": "Dezimalzahl"
+              }
+            },
+            {
+              "key": "int64",
+              "label": {
+                "en": "Integer",
+                "de": "Ganzzahl"
+              }
+            },
+            {
+              "key": "boolean",
+              "label": {
+                "en": "Yes/no",
+                "de": "Ja/Nein"
+              }
+            },
+            {
+              "key": "string",
+              "label": {
+                "en": "Text",
+                "de": "Text"
+              }
+            },
+            {
+              "key": "datetime",
+              "label": {
+                "en": "Date and time",
+                "de": "Datum und Zeit"
+              }
+            },
+            {
+              "key": "json",
+              "label": {
+                "en": "JSON",
+                "de": "JSON"
+              }
+            }
+          ],
+          "required": true
+        },
+        {
+          "key": "value",
+          "label": {
+            "en": "Value",
+            "de": "Wert"
+          },
+          "data_type": "json",
+          "stored": "value_stream"
+        },
+        {
+          "key": "unit",
+          "label": {
+            "en": "Unit",
+            "de": "Einheit"
+          },
+          "data_type": "text"
+        },
+        {
+          "key": "precision",
+          "label": {
+            "en": "Decimal places",
+            "de": "Nachkommastellen"
+          },
+          "data_type": "integer"
+        },
+        {
+          "key": "semantic_tag",
+          "label": {
+            "en": "Meaning",
+            "de": "Bedeutung"
+          },
+          "description": {
+            "en": "What the parameter sets, as a key such as energy_price",
+            "de": "Was der Parameter festlegt, als Schlüssel wie energy_price"
+          },
+          "data_type": "text"
+        }
+      ]
+    },
+    {
+      "key": "core.document",
+      "label": {
+        "en": "Document",
+        "de": "Dokument"
+      },
+      "plural": {
+        "en": "Documents",
+        "de": "Dokumente"
+      },
+      "description": {
+        "en": "A file in the plant model, such as a manual or a data sheet.",
+        "de": "Eine Datei im Anlagenmodell, etwa eine Anleitung oder ein Datenblatt."
+      },
+      "icon": "description",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "traits": [
+        "file"
+      ],
+      "properties": [
+        {
+          "key": "filename",
+          "label": {
+            "en": "File name",
+            "de": "Dateiname"
+          },
+          "data_type": "text",
+          "max_length": 100,
+          "required": true
+        },
+        {
+          "key": "content_type",
+          "label": {
+            "en": "Content type",
+            "de": "Inhaltstyp"
+          },
+          "data_type": "text",
+          "max_length": 255
+        },
+        {
+          "key": "sha256",
+          "label": {
+            "en": "SHA-256",
+            "de": "SHA-256"
+          },
+          "description": {
+            "en": "The hash of the file's content",
+            "de": "Der Hash des Dateiinhalts"
+          },
+          "data_type": "text",
+          "max_length": 64
+        },
+        {
+          "key": "size_bytes",
+          "label": {
+            "en": "Size",
+            "de": "Grösse"
+          },
+          "data_type": "integer"
+        },
+        {
+          "key": "document_kind",
+          "label": {
+            "en": "Kind of document",
+            "de": "Dokumentart"
+          },
+          "description": {
+            "en": "Such as manual or data sheet",
+            "de": "Etwa Anleitung oder Datenblatt"
+          },
+          "data_type": "text"
+        }
+      ]
+    },
+    {
+      "key": "core.group",
+      "label": {
+        "en": "Group",
+        "de": "Gruppe"
+      },
+      "plural": {
+        "en": "Groups",
+        "de": "Gruppen"
+      },
+      "description": {
+        "en": "A group of people that rights are given to.",
+        "de": "Eine Gruppe von Personen, der Rechte gegeben werden."
+      },
+      "icon": "group",
+      "flow": "down",
+      "domain": "core.security",
+      "traits": [
+        "group",
+        "principal"
+      ],
+      "properties": [
+        {
+          "key": "name",
+          "label": {
+            "en": "Name",
+            "de": "Name"
+          },
+          "data_type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "core.external_system",
+      "label": {
+        "en": "External system",
+        "de": "Externes System"
+      },
+      "plural": {
+        "en": "External systems",
+        "de": "Externe Systeme"
+      },
+      "description": {
+        "en": "A system outside the plant model, such as an ERP or a maintenance system; its objects lie below it.",
+        "de": "Ein System ausserhalb des Anlagenmodells, etwa ein ERP oder ein Instandhaltungssystem; seine Objekte liegen darunter."
+      },
+      "icon": "dns",
+      "flow": "up",
+      "domain": "core.integration",
+      "traits": [
+        "external_system"
+      ],
+      "properties": [
+        {
+          "key": "system_kind",
+          "label": {
+            "en": "Kind of system",
+            "de": "Art des Systems"
+          },
+          "data_type": "enum",
+          "enum": [
+            {
+              "key": "erp",
+              "label": {
+                "en": "ERP",
+                "de": "ERP"
+              }
+            },
+            {
+              "key": "mes",
+              "label": {
+                "en": "MES",
+                "de": "MES"
+              }
+            },
+            {
+              "key": "cmms",
+              "label": {
+                "en": "Maintenance system (CMMS)",
+                "de": "Instandhaltungssystem (CMMS)"
+              }
+            },
+            {
+              "key": "database",
+              "label": {
+                "en": "Database",
+                "de": "Datenbank"
+              }
+            },
+            {
+              "key": "other",
+              "label": {
+                "en": "Other",
+                "de": "Andere"
+              }
+            }
+          ]
+        },
+        {
+          "key": "base_url",
+          "label": {
+            "en": "Address",
+            "de": "Adresse"
+          },
+          "description": {
+            "en": "The base URL of the system",
+            "de": "Die Basis-URL des Systems"
+          },
+          "data_type": "text",
+          "max_length": 2048
+        },
+        {
+          "key": "settings",
+          "label": {
+            "en": "Settings",
+            "de": "Einstellungen"
+          },
+          "data_type": "json"
+        }
+      ]
+    },
+    {
+      "key": "core.external_object",
+      "label": {
+        "en": "External object",
+        "de": "Externes Objekt"
+      },
+      "plural": {
+        "en": "External objects",
+        "de": "Externe Objekte"
+      },
+      "description": {
+        "en": "One object of an external system, such as an item or a work station, below its system. It is unique by system, object type and key: a second object with the same three is the same object. Its id is the writer's.",
+        "de": "Ein Objekt eines externen Systems, etwa ein Artikel oder ein Arbeitsplatz, unter seinem System. Es ist eindeutig nach System, Objekttyp und Schlüssel: ein zweites Objekt mit denselben drei ist dasselbe Objekt. Seine id vergibt, wer es schreibt."
+      },
+      "icon": "link",
+      "flow": "up",
+      "domain": "core.integration",
+      "traits": [
+        "external_object"
+      ],
+      "properties": [
+        {
+          "key": "key",
+          "label": {
+            "en": "Key",
+            "de": "Schlüssel"
+          },
+          "description": {
+            "en": "The object's key in its system, such as an item number",
+            "de": "Der Schlüssel des Objekts in seinem System, etwa eine Artikelnummer"
+          },
+          "data_type": "text",
+          "max_length": 512,
+          "required": true,
+          "indexed": true
+        },
+        {
+          "key": "object_type",
+          "label": {
+            "en": "Object type",
+            "de": "Objekttyp"
+          },
+          "description": {
+            "en": "The object's table or type in its system",
+            "de": "Die Tabelle oder der Typ des Objekts in seinem System"
+          },
+          "data_type": "text",
+          "max_length": 256
+        },
+        {
+          "key": "url",
+          "label": {
+            "en": "Link",
+            "de": "Link"
+          },
+          "description": {
+            "en": "Where the object opens in its system",
+            "de": "Wo sich das Objekt in seinem System öffnet"
+          },
+          "data_type": "text",
+          "max_length": 2048
+        }
+      ]
+    },
+    {
+      "key": "core.enterprise",
+      "label": {
+        "en": "Enterprise",
+        "de": "Unternehmen"
+      },
+      "plural": {
+        "en": "Enterprises",
+        "de": "Unternehmen"
+      },
+      "description": {
+        "en": "The company as a whole: the top of the equipment hierarchy.",
+        "de": "Das Unternehmen als Ganzes: die Spitze der Anlagenhierarchie."
+      },
+      "icon": "corporate_fare",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.site",
+      "label": {
+        "en": "Site",
+        "de": "Standort"
+      },
+      "plural": {
+        "en": "Sites",
+        "de": "Standorte"
+      },
+      "description": {
+        "en": "A location of the enterprise, such as a plant.",
+        "de": "Ein Standort des Unternehmens, etwa ein Werk."
+      },
+      "icon": "factory",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "properties": [
+        {
+          "key": "code",
+          "label": {
+            "en": "Short code",
+            "de": "Kürzel"
+          },
+          "description": {
+            "en": "The short code the plant names it by",
+            "de": "Das Kürzel, mit dem das Werk es bezeichnet"
+          },
+          "data_type": "text",
+          "max_length": 64
+        }
+      ]
+    },
+    {
+      "key": "core.area",
+      "label": {
+        "en": "Area",
+        "de": "Bereich"
+      },
+      "plural": {
+        "en": "Areas",
+        "de": "Bereiche"
+      },
+      "description": {
+        "en": "A part of a site with its own production capability, such as a hall.",
+        "de": "Ein Teil eines Standorts mit eigener Produktionsfähigkeit, etwa eine Halle."
+      },
+      "icon": "grid_view",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "properties": [
+        {
+          "key": "code",
+          "label": {
+            "en": "Short code",
+            "de": "Kürzel"
+          },
+          "description": {
+            "en": "The short code the plant names it by",
+            "de": "Das Kürzel, mit dem das Werk es bezeichnet"
+          },
+          "data_type": "text",
+          "max_length": 64
+        }
+      ]
+    },
+    {
+      "key": "core.work_center",
+      "label": {
+        "en": "Work center",
+        "de": "Arbeitsbereich"
+      },
+      "plural": {
+        "en": "Work centers",
+        "de": "Arbeitsbereiche"
+      },
+      "description": {
+        "en": "Equipment of an area that performs one kind of work: a process cell, a production line, a production unit or a storage zone.",
+        "de": "Anlagen eines Bereichs, die eine Art von Arbeit verrichten: eine Prozesszelle, eine Produktionslinie, eine Produktionseinheit oder eine Lagerzone."
+      },
+      "icon": "view_module",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "properties": [
+        {
+          "key": "code",
+          "label": {
+            "en": "Short code",
+            "de": "Kürzel"
+          },
+          "description": {
+            "en": "The short code the plant names it by",
+            "de": "Das Kürzel, mit dem das Werk es bezeichnet"
+          },
+          "data_type": "text",
+          "max_length": 64
+        }
+      ]
+    },
+    {
+      "key": "core.process_cell",
+      "label": {
+        "en": "Process cell",
+        "de": "Prozesszelle"
+      },
+      "plural": {
+        "en": "Process cells",
+        "de": "Prozesszellen"
+      },
+      "description": {
+        "en": "A work center of batch production (ISA-88).",
+        "de": "Ein Arbeitsbereich der Chargenproduktion (ISA-88)."
+      },
+      "icon": "science",
+      "specializes": "core.work_center",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.production_line",
+      "label": {
+        "en": "Production line",
+        "de": "Produktionslinie"
+      },
+      "plural": {
+        "en": "Production lines",
+        "de": "Produktionslinien"
+      },
+      "description": {
+        "en": "A work center of discrete production: work cells in a row.",
+        "de": "Ein Arbeitsbereich der Stückgutfertigung: Arbeitszellen in einer Reihe."
+      },
+      "icon": "linear_scale",
+      "specializes": "core.work_center",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.production_unit",
+      "label": {
+        "en": "Production unit",
+        "de": "Produktionseinheit"
+      },
+      "plural": {
+        "en": "Production units",
+        "de": "Produktionseinheiten"
+      },
+      "description": {
+        "en": "A work center of continuous production.",
+        "de": "Ein Arbeitsbereich der kontinuierlichen Produktion."
+      },
+      "icon": "precision_manufacturing",
+      "specializes": "core.work_center",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.storage_zone",
+      "label": {
+        "en": "Storage zone",
+        "de": "Lagerzone"
+      },
+      "plural": {
+        "en": "Storage zones",
+        "de": "Lagerzonen"
+      },
+      "description": {
+        "en": "A work center that stores material.",
+        "de": "Ein Arbeitsbereich, der Material lagert."
+      },
+      "icon": "warehouse",
+      "specializes": "core.work_center",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.work_unit",
+      "label": {
+        "en": "Work unit",
+        "de": "Maschine"
+      },
+      "plural": {
+        "en": "Work units",
+        "de": "Maschinen"
+      },
+      "description": {
+        "en": "The lowest level of the equipment hierarchy: a machine, a cell or a unit.",
+        "de": "Die unterste Ebene der Anlagenhierarchie, in ISA-95 «Arbeitseinheit»: eine Maschine, eine Zelle oder eine Einheit."
+      },
+      "icon": "precision_manufacturing",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "properties": [
+        {
+          "key": "code",
+          "label": {
+            "en": "Short code",
+            "de": "Kürzel"
+          },
+          "description": {
+            "en": "The short code the plant names it by",
+            "de": "Das Kürzel, mit dem das Werk es bezeichnet"
+          },
+          "data_type": "text",
+          "max_length": 64
+        }
+      ]
+    },
+    {
+      "key": "core.unit",
+      "label": {
+        "en": "Unit",
+        "de": "Einheit"
+      },
+      "plural": {
+        "en": "Units",
+        "de": "Einheiten"
+      },
+      "description": {
+        "en": "A unit of a process cell.",
+        "de": "Eine Einheit einer Prozesszelle."
+      },
+      "icon": "settings",
+      "specializes": "core.work_unit",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.work_cell",
+      "label": {
+        "en": "Work cell",
+        "de": "Arbeitszelle"
+      },
+      "plural": {
+        "en": "Work cells",
+        "de": "Arbeitszellen"
+      },
+      "description": {
+        "en": "A work cell of a production line.",
+        "de": "Eine Arbeitszelle einer Produktionslinie."
+      },
+      "icon": "handyman",
+      "specializes": "core.work_unit",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "core.storage_unit",
+      "label": {
+        "en": "Storage unit",
+        "de": "Lagereinheit"
+      },
+      "plural": {
+        "en": "Storage units",
+        "de": "Lagereinheiten"
+      },
+      "description": {
+        "en": "A storage unit of a storage zone.",
+        "de": "Eine Lagereinheit einer Lagerzone."
+      },
+      "icon": "inventory_2",
+      "specializes": "core.work_unit",
+      "flow": "up",
+      "domain": "core.plant_model"
+    }
+  ],
+  "edge_types": [
+    {
+      "key": "core.contains",
+      "label": {
+        "en": "contains",
+        "de": "enthält"
+      },
+      "inverse_label": {
+        "en": "is in",
+        "de": "liegt in"
+      },
+      "description": {
+        "en": "The place of a node in the plant model: the equipment hierarchy downward, elements between its levels, signals, parameters and documents below, the objects of an external system below it. Whoever may see a part sees what it holds.",
+        "de": "Der Ort eines Nodes im Anlagenmodell: die Anlagenhierarchie abwärts, Elemente zwischen ihren Ebenen, Signale, Parameter und Dokumente darunter, die Objekte eines externen Systems unter ihm. Wer einen Teil sehen darf, sieht, was er enthält."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "core.element",
+        "core.enterprise",
+        "core.site",
+        "core.area",
+        "core.work_center",
+        "core.work_unit",
+        "core.external_system"
+      ],
+      "to_types": [
+        "core.element",
+        "core.signal",
+        "core.parameter",
+        "core.document",
+        "core.enterprise",
+        "core.site",
+        "core.area",
+        "core.work_center",
+        "core.work_unit",
+        "core.external_object"
+      ],
+      "pairs": [
+        [
+          "core.element",
+          "core.element"
+        ],
+        [
+          "core.element",
+          "core.signal"
+        ],
+        [
+          "core.element",
+          "core.parameter"
+        ],
+        [
+          "core.element",
+          "core.document"
+        ],
+        [
+          "core.element",
+          "core.enterprise"
+        ],
+        [
+          "core.element",
+          "core.site"
+        ],
+        [
+          "core.element",
+          "core.area"
+        ],
+        [
+          "core.element",
+          "core.work_center"
+        ],
+        [
+          "core.element",
+          "core.work_unit"
+        ],
+        [
+          "core.enterprise",
+          "core.element"
+        ],
+        [
+          "core.enterprise",
+          "core.signal"
+        ],
+        [
+          "core.enterprise",
+          "core.parameter"
+        ],
+        [
+          "core.enterprise",
+          "core.document"
+        ],
+        [
+          "core.site",
+          "core.element"
+        ],
+        [
+          "core.site",
+          "core.signal"
+        ],
+        [
+          "core.site",
+          "core.parameter"
+        ],
+        [
+          "core.site",
+          "core.document"
+        ],
+        [
+          "core.area",
+          "core.element"
+        ],
+        [
+          "core.area",
+          "core.signal"
+        ],
+        [
+          "core.area",
+          "core.parameter"
+        ],
+        [
+          "core.area",
+          "core.document"
+        ],
+        [
+          "core.work_center",
+          "core.element"
+        ],
+        [
+          "core.work_center",
+          "core.signal"
+        ],
+        [
+          "core.work_center",
+          "core.parameter"
+        ],
+        [
+          "core.work_center",
+          "core.document"
+        ],
+        [
+          "core.work_unit",
+          "core.element"
+        ],
+        [
+          "core.work_unit",
+          "core.signal"
+        ],
+        [
+          "core.work_unit",
+          "core.parameter"
+        ],
+        [
+          "core.work_unit",
+          "core.document"
+        ],
+        [
+          "core.enterprise",
+          "core.site"
+        ],
+        [
+          "core.enterprise",
+          "core.area"
+        ],
+        [
+          "core.enterprise",
+          "core.work_center"
+        ],
+        [
+          "core.enterprise",
+          "core.work_unit"
+        ],
+        [
+          "core.site",
+          "core.area"
+        ],
+        [
+          "core.site",
+          "core.work_center"
+        ],
+        [
+          "core.site",
+          "core.work_unit"
+        ],
+        [
+          "core.area",
+          "core.work_center"
+        ],
+        [
+          "core.area",
+          "core.work_unit"
+        ],
+        [
+          "core.work_center",
+          "core.work_unit"
+        ],
+        [
+          "core.external_system",
+          "core.external_object"
+        ]
+      ],
+      "acyclic": true,
+      "access": "forward",
+      "max_per_target": 1,
+      "held_by": "to",
+      "role": "placement",
+      "properties": [
+        {
+          "key": "installed_at",
+          "label": {
+            "en": "Installed at",
+            "de": "Eingebaut am"
+          },
+          "description": {
+            "en": "Since when the node is in this place",
+            "de": "Seit wann der Node an diesem Ort ist"
+          },
+          "data_type": "datetime"
+        }
+      ]
+    },
+    {
+      "key": "core.grants",
+      "label": {
+        "en": "grants",
+        "de": "berechtigt"
+      },
+      "inverse_label": {
+        "en": "granted to",
+        "de": "berechtigt durch"
+      },
+      "description": {
+        "en": "A right of a group (or another holder of rights) on a node and what lies below it.",
+        "de": "Ein Recht einer Gruppe (oder eines anderen Rechteinhabers) an einem Node und an dem, was darunter liegt."
+      },
+      "domain": "core.security",
+      "held_by": "from",
+      "from_trait": "principal",
+      "role": "grant"
+    },
+    {
+      "key": "core.references",
+      "label": {
+        "en": "references",
+        "de": "verweist auf"
+      },
+      "inverse_label": {
+        "en": "referenced by",
+        "de": "referenziert von"
+      },
+      "description": {
+        "en": "A node of the plant model and the object of an external system it stands for or uses.",
+        "de": "Ein Node des Anlagenmodells und das Objekt eines externen Systems, für das er steht oder das er nutzt."
+      },
+      "domain": "core.integration",
+      "to_types": [
+        "core.external_object"
+      ],
+      "unique_on": [
+        "from",
+        "to",
+        "properties.relationship_type",
+        "properties.external_column"
+      ],
+      "held_by": "from",
+      "properties": [
+        {
+          "key": "relationship_type",
+          "label": {
+            "en": "Relationship",
+            "de": "Beziehung"
+          },
+          "data_type": "text"
+        },
+        {
+          "key": "external_column",
+          "label": {
+            "en": "Column",
+            "de": "Spalte"
+          },
+          "description": {
+            "en": "The column of the object the reference is about",
+            "de": "Die Spalte des Objekts, um die es beim Verweis geht"
+          },
+          "data_type": "text"
+        },
+        {
+          "key": "description",
+          "label": {
+            "en": "Description",
+            "de": "Beschreibung"
+          },
+          "data_type": "text"
+        }
+      ]
+    },
+    {
+      "key": "core.actual",
+      "label": {
+        "en": "has actual",
+        "de": "hat Istwert"
+      },
+      "inverse_label": {
+        "en": "is actual of",
+        "de": "ist Istwert von"
+      },
+      "description": {
+        "en": "A setpoint signal and the signal that measures what it sets.",
+        "de": "Ein Sollwert-Signal und das Signal, das misst, was es vorgibt."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "core.signal"
+      ],
+      "to_types": [
+        "core.signal"
+      ],
+      "max_per_source": 1,
+      "max_per_target": 1,
+      "held_by": "from"
+    },
+    {
+      "key": "core.upper_limit",
+      "label": {
+        "en": "has upper limit",
+        "de": "hat obere Grenze"
+      },
+      "inverse_label": {
+        "en": "is upper limit of",
+        "de": "ist obere Grenze von"
+      },
+      "description": {
+        "en": "A signal and the signal or parameter that is its upper limit.",
+        "de": "Ein Signal und das Signal oder der Parameter, das seine obere Grenze ist."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "core.signal"
+      ],
+      "to_types": [
+        "core.signal",
+        "core.parameter"
+      ],
+      "acyclic": true,
+      "max_per_source": 1,
+      "held_by": "from"
+    },
+    {
+      "key": "core.lower_limit",
+      "label": {
+        "en": "has lower limit",
+        "de": "hat untere Grenze"
+      },
+      "inverse_label": {
+        "en": "is lower limit of",
+        "de": "ist untere Grenze von"
+      },
+      "description": {
+        "en": "A signal and the signal or parameter that is its lower limit.",
+        "de": "Ein Signal und das Signal oder der Parameter, das seine untere Grenze ist."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "core.signal"
+      ],
+      "to_types": [
+        "core.signal",
+        "core.parameter"
+      ],
+      "acyclic": true,
+      "max_per_source": 1,
+      "held_by": "from"
+    },
+    {
+      "key": "core.feedback",
+      "label": {
+        "en": "has feedback",
+        "de": "hat Rückmeldung"
+      },
+      "inverse_label": {
+        "en": "is feedback of",
+        "de": "ist Rückmeldung von"
+      },
+      "description": {
+        "en": "A command signal and the signal that reports back whether it was carried out.",
+        "de": "Ein Befehlssignal und das Signal, das zurückmeldet, ob er ausgeführt wurde."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "core.signal"
+      ],
+      "to_types": [
+        "core.signal"
+      ],
+      "max_per_source": 1,
+      "held_by": "from"
+    }
+  ],
+  "hierarchies": [
+    {
+      "key": "core.namespace",
+      "label": {
+        "en": "Plant model",
+        "de": "Anlagenmodell"
+      },
+      "description": {
+        "en": "Every node of the plant model in its one place, and the external systems with their objects. It follows every placement, also one another NodeSet declares, such as the equipment modules and what lies below them.",
+        "de": "Jeder Node des Anlagenmodells an seinem einen Ort, und die externen Systeme mit ihren Objekten. Die Sicht folgt jeder Einordnung, auch einer, die ein anderes NodeSet erklärt, etwa den Ausrüstungsmodulen und dem, was darunter liegt."
+      },
+      "edge_types": [
+        "core.contains"
+      ],
+      "levels": [
+        "core.element",
+        "core.enterprise",
+        "core.site",
+        "core.area",
+        "core.work_center",
+        "core.work_unit",
+        "core.signal",
+        "core.parameter",
+        "core.document",
+        "core.external_system",
+        "core.external_object"
+      ],
+      "roots": [
+        "core.element",
+        "core.enterprise",
+        "core.site",
+        "core.area",
+        "core.work_center",
+        "core.work_unit",
+        "core.external_system"
+      ],
+      "namespace": true
+    }
+  ]
+}

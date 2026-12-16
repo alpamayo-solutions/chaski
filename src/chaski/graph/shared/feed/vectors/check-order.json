@@ -1,0 +1,309 @@
+{
+ "format": "cursor-check/1",
+ "id": "check-order",
+ "core": true,
+ "source": "20 §3.15.1 steps 1 to 5",
+ "description": "One cursor that fails at each step, and one that reads on. The order is fixed and stops at the first hit: a cursor behind the retention is cursor_expired even when its hash would not match, and a mismatch of principal wins over a foreign epoch.",
+ "route_kind": "feed",
+ "instance": {
+  "scope": "01JFINSTTOP000000000000000",
+  "epoch": "e1",
+  "gen": 4,
+  "head": 1000,
+  "oldest": 100,
+  "entries": {
+   "500": "a5a5a5a5a5a5a5a5",
+   "1000": "b1b1b1b1b1b1b1b1",
+   "100": "c0c0c0c0c0c0c0c0"
+  }
+ },
+ "cases": [
+  {
+   "name": "step1-principal",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-other",
+    "epoch": "e0",
+    "pos": 500,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 400,
+    "code": "cursor_mismatch"
+   }
+  },
+  {
+   "name": "step1-check-code",
+   "cursor": {
+    "mac_ok": false,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 400,
+    "code": "cursor_mismatch"
+   }
+  },
+  {
+   "name": "step1-instance",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTMID000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 400,
+    "code": "cursor_mismatch"
+   }
+  },
+  {
+   "name": "step1-arguments",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a2",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 400,
+    "code": "cursor_mismatch"
+   }
+  },
+  {
+   "name": "step1-route",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "snapshot",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 400,
+    "code": "cursor_mismatch"
+   }
+  },
+  {
+   "name": "step2-epoch",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e0",
+    "pos": 5000,
+    "h8": "0000000000000000"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "cursor_mismatch",
+    "resync": true
+   }
+  },
+  {
+   "name": "step3-expired-wins-over-hash",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 50,
+    "h8": "ffffffffffffffff"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "cursor_expired",
+    "resync": true
+   }
+  },
+  {
+   "name": "step4-above-head",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 1200,
+    "h8": "ffffffffffffffff"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "store_changed",
+    "resync": true,
+    "finding": "store_regressed"
+   }
+  },
+  {
+   "name": "step5-hash",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "ffffffffffffffff"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "store_changed",
+    "resync": true,
+    "finding": "store_regressed"
+   }
+  },
+  {
+   "name": "step5-missing-entry",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 700,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 410,
+    "code": "store_changed",
+    "resync": true,
+    "finding": "store_regressed"
+   }
+  },
+  {
+   "name": "reads-on-oldest",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 100,
+    "h8": "c0c0c0c0c0c0c0c0"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 200
+   }
+  },
+  {
+   "name": "reads-on",
+   "cursor": {
+    "mac_ok": true,
+    "scope": "01JFINSTTOP000000000000000",
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "epoch": "e1",
+    "pos": 500,
+    "h8": "a5a5a5a5a5a5a5a5"
+   },
+   "request": {
+    "route": "feed",
+    "args": "a1",
+    "principal": "pk-reader",
+    "consumer": "projector"
+   },
+   "expect": {
+    "status": 200
+   }
+  }
+ ],
+ "expect_after": {
+  "epoch": "e1",
+  "gen": 4,
+  "findings": 1
+ }
+}

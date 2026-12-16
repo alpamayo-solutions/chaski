@@ -1,0 +1,27 @@
+{
+ "format": "record-vector/1",
+ "id": "placement",
+ "core": false,
+ "source": "20 §1.2 'Kanonischer record' (M20-1), README §3",
+ "description": "The place row (PREKIT profile), no version.",
+ "kind": "prekit.placement",
+ "value": {
+  "view": "core.namespace",
+  "parent": "01JFNLINE00000000000000000",
+  "edge": "01JFEPLACE0000000000000000",
+  "placed": true,
+  "access_parent": "01JFNLINE00000000000000000",
+  "depth": 3,
+  "unique_name": "Conche01",
+  "kind": "_SystemElement"
+ },
+ "forbidden_fields": [
+  "parts",
+  "state",
+  "ends",
+  "effective",
+  "path",
+  "topic"
+ ],
+ "bytes": "{\"access_parent\":\"01JFNLINE00000000000000000\",\"depth\":3,\"edge\":\"01JFEPLACE0000000000000000\",\"kind\":\"_SystemElement\",\"parent\":\"01JFNLINE00000000000000000\",\"placed\":true,\"unique_name\":\"Conche01\",\"view\":\"core.namespace\"}"
+}

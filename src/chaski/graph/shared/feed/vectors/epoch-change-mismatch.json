@@ -1,0 +1,31 @@
+{
+ "format": "feed-vector/1",
+ "id": "epoch-change-mismatch",
+ "core": true,
+ "source": "20 §3.15.1 step 2, rule 4; §7.1 (format change is an epoch change)",
+ "description": "A cursor from the epoch before the converter answers 410 cursor_mismatch with resync; the reader takes the replacing snapshot, as after store_changed.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "error": {
+    "status": 410,
+    "body": {
+     "code": "cursor_mismatch",
+     "detail": "other epoch",
+     "resync": true
+    }
+   }
+  }
+ ],
+ "expect": {
+  "actions": [
+   {
+    "do": "snapshot",
+    "replace": true
+   }
+  ],
+  "findings": []
+ }
+}

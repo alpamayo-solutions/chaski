@@ -1,0 +1,224 @@
+{
+ "format": "feed-vector/1",
+ "id": "move-is-one-placed",
+ "core": false,
+ "source": "20 §3.3 'prekit.placement' (a move is one placed plus ended and created)",
+ "description": "Moving a subtree is one prekit.placed at the moved node, the end of the old placement edge and the new one; the descendants send nothing and keep their place rows.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "snapshot": {
+    "records": [
+     {
+      "kind": "node",
+      "id": "01JFNMOVED0000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNMOVED0000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "kind": "node",
+      "id": "01JFNC00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNC00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 2
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "kind": "edge",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 3
+      },
+      "record": {
+       "id": "01JFE100000000000000000000",
+       "type": "core.contains",
+       "from": "01JFNA00000000000000000000",
+       "to": "01JFNMOVED0000000000000000",
+       "properties": {},
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 3
+       }
+      }
+     },
+     {
+      "kind": "prekit.placement",
+      "id": "01JFNMOVED0000000000000000",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNA00000000000000000000",
+       "edge": "01JFE100000000000000000000",
+       "placed": true,
+       "access_parent": "01JFNA00000000000000000000",
+       "depth": 3,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      }
+     },
+     {
+      "kind": "prekit.placement",
+      "id": "01JFNC00000000000000000000",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNMOVED0000000000000000",
+       "edge": "01JFEPLACE0000000000000000",
+       "placed": true,
+       "access_parent": "01JFNMOVED0000000000000000",
+       "depth": 3,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      }
+     }
+    ],
+    "snapshot": "s1",
+    "epoch": "e1",
+    "done": true,
+    "feed_cursor": "gf2.k3"
+   }
+  },
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 4,
+      "tx": 4,
+      "kind": "edge",
+      "op": "ended",
+      "id": "01JFE100000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 4
+      },
+      "tombstone": {
+       "id": "01JFE100000000000000000000",
+       "kind": "edge",
+       "type": "core.contains",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 4
+       },
+       "reason": "ended",
+       "at": "2026-12-14T10:00:00.000Z"
+      }
+     },
+     {
+      "pos": 5,
+      "tx": 4,
+      "kind": "edge",
+      "op": "created",
+      "id": "01JFE200000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 5
+      },
+      "record": {
+       "id": "01JFE200000000000000000000",
+       "type": "core.contains",
+       "from": "01JFNB00000000000000000000",
+       "to": "01JFNMOVED0000000000000000",
+       "properties": {},
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 5
+       }
+      }
+     },
+     {
+      "pos": 6,
+      "tx": 4,
+      "kind": "node",
+      "op": "prekit.placed",
+      "id": "01JFNMOVED0000000000000000",
+      "applied_at": "2026-12-14T10:00:00.000Z",
+      "prekit.placement": {
+       "view": "core.namespace",
+       "parent": "01JFNB00000000000000000000",
+       "edge": "01JFE200000000000000000000",
+       "placed": true,
+       "access_parent": "01JFNB00000000000000000000",
+       "depth": 3,
+       "unique_name": "Conche01",
+       "kind": "_SystemElement"
+      },
+      "event": {
+       "ev": "01JFEVMOVE0000000000000000",
+       "change": "moved",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "user",
+        "issuer": "https://login.example/realms/prekit",
+        "sub": "7c1e9a52"
+       }
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 6
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "placements": {
+   "01JFNMOVED0000000000000000": "01JFNB00000000000000000000",
+   "01JFNC00000000000000000000": "01JFNMOVED0000000000000000"
+  },
+  "events": [
+   "01JFEVMOVE0000000000000000"
+  ],
+  "ends": {
+   "edge/01JFE100000000000000000000": {
+    "at": "2026-12-14T10:00:00.000Z"
+   }
+  }
+ }
+}

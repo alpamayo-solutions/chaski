@@ -1,0 +1,38 @@
+{
+ "format": "record-vector/1",
+ "id": "node",
+ "core": false,
+ "source": "20 §1.2 'Kanonischer record' (M20-1), README §3",
+ "description": "Record of a node: no parts, no state, no derived field.",
+ "kind": "node",
+ "value": {
+  "id": "01JFNA00000000000000000000",
+  "type": "core.work_unit",
+  "display_name": "Conche 01",
+  "owned_by": "01JFINSTLEAF00000000000000",
+  "version": {
+   "hn": 0,
+   "gen": 3,
+   "seq": 48211
+  },
+  "created_at": "2026-12-14T10:00:00.000Z",
+  "updated_at": "2026-12-14T10:00:00.000Z",
+  "properties": {
+   "code": "CO-01",
+   "größe": 2
+  },
+  "kind": "_SystemElement",
+  "unique_name": "Conche01",
+  "nodeset_version": "1.0.0"
+ },
+ "forbidden_fields": [
+  "parts",
+  "state",
+  "ends",
+  "effective",
+  "path",
+  "topic",
+  "depth"
+ ],
+ "bytes": "{\"created_at\":\"2026-12-14T10:00:00.000Z\",\"display_name\":\"Conche 01\",\"id\":\"01JFNA00000000000000000000\",\"kind\":\"_SystemElement\",\"nodeset_version\":\"1.0.0\",\"owned_by\":\"01JFINSTLEAF00000000000000\",\"properties\":{\"code\":\"CO-01\",\"größe\":2},\"type\":\"core.work_unit\",\"unique_name\":\"Conche01\",\"updated_at\":\"2026-12-14T10:00:00.000Z\",\"version\":{\"gen\":3,\"hn\":0,\"seq\":48211}}"
+}

@@ -1,0 +1,473 @@
+{
+  "format": "nodeset/1",
+  "key": "isa95",
+  "uri": "urn:prekit:nodeset:isa95",
+  "version": "2.0.0",
+  "label": {
+    "en": "ISA-95",
+    "de": "ISA-95"
+  },
+  "description": {
+    "en": "Over the equipment hierarchy of the core (IEC 62264, ISA-95): equipment modules, the master recipes that run on the equipment, the job responses of production and the material flow between work centers.",
+    "de": "Über der Anlagenhierarchie des Kerns (IEC 62264, ISA-95): Ausrüstungsmodule, die Rezepturen, die auf den Anlagen laufen, die Produktionsläufe und der Materialfluss zwischen Arbeitsbereichen."
+  },
+  "domain": "core.plant_model",
+  "requires": {
+    "core": "1.0"
+  },
+  "node_types": [
+    {
+      "key": "isa95.equipment_module",
+      "label": {
+        "en": "Equipment module",
+        "de": "Ausrüstungsmodul"
+      },
+      "plural": {
+        "en": "Equipment modules",
+        "de": "Ausrüstungsmodule"
+      },
+      "description": {
+        "en": "A part of a work unit that does one task, such as a dosing unit or a drive (ISA-88 equipment module).",
+        "de": "Ein Teil einer Maschine, der eine Aufgabe erfüllt, etwa ein Dosierer oder ein Antrieb (ISA-88 Equipment Module)."
+      },
+      "icon": "memory",
+      "flow": "up",
+      "domain": "core.plant_model"
+    },
+    {
+      "key": "isa95.master_recipe",
+      "label": {
+        "en": "Recipe",
+        "de": "Rezeptur"
+      },
+      "plural": {
+        "en": "Recipes",
+        "de": "Rezepturen"
+      },
+      "description": {
+        "en": "A master recipe (ISA-95 product definition, ISA-88 master recipe): how a product is made on the equipment, and how the control system names it.",
+        "de": "Eine Grundrezeptur (ISA-95 Produktdefinition, ISA-88 Master Recipe): wie ein Produkt auf den Anlagen hergestellt wird und wie die Steuerung sie nennt."
+      },
+      "icon": "receipt_long",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "properties": [
+        {
+          "key": "code",
+          "label": {
+            "en": "Short code",
+            "de": "Kürzel"
+          },
+          "description": {
+            "en": "The short code the plant names it by",
+            "de": "Das Kürzel, mit dem das Werk es bezeichnet"
+          },
+          "data_type": "text",
+          "max_length": 64
+        },
+        {
+          "key": "plc_numbers",
+          "label": {
+            "en": "Control recipe number",
+            "de": "Rezeptnummer der Steuerung"
+          },
+          "description": {
+            "en": "How the control system (PLC) names the recipe, such as recipe/record",
+            "de": "Wie die Steuerung (SPS) die Rezeptur nennt, etwa Rezept/Datensatz"
+          },
+          "data_type": "text",
+          "max_length": 64
+        }
+      ]
+    },
+    {
+      "key": "isa95.job_response",
+      "label": {
+        "en": "Production run",
+        "de": "Produktionslauf"
+      },
+      "plural": {
+        "en": "Production runs",
+        "de": "Produktionsläufe"
+      },
+      "description": {
+        "en": "A job response (ISA-95 production performance): one run of a master recipe on a work center or work unit, with its times and quantities.",
+        "de": "Eine Auftragsrückmeldung (ISA-95 Production Performance): ein Lauf einer Rezeptur auf einem Arbeitsbereich oder einer Maschine, mit Zeiten und Mengen."
+      },
+      "icon": "play_circle",
+      "flow": "up",
+      "domain": "core.plant_model",
+      "properties": [
+        {
+          "key": "started_at",
+          "label": {
+            "en": "Start",
+            "de": "Beginn"
+          },
+          "data_type": "datetime",
+          "khipu.from_system": true
+        },
+        {
+          "key": "ended_at",
+          "label": {
+            "en": "End",
+            "de": "Ende"
+          },
+          "data_type": "datetime",
+          "khipu.from_system": true
+        },
+        {
+          "key": "quantity",
+          "label": {
+            "en": "Quantity",
+            "de": "Menge"
+          },
+          "data_type": "number",
+          "unit": "{pcs}",
+          "min_value": 0,
+          "khipu.from_system": true
+        },
+        {
+          "key": "rejects",
+          "label": {
+            "en": "Rejects",
+            "de": "Ausschuss"
+          },
+          "data_type": "number",
+          "unit": "{pcs}",
+          "min_value": 0,
+          "khipu.from_system": true
+        },
+        {
+          "key": "order",
+          "label": {
+            "en": "Order",
+            "de": "Auftrag"
+          },
+          "data_type": "text",
+          "max_length": 64,
+          "khipu.from_system": true
+        }
+      ]
+    }
+  ],
+  "edge_types": [
+    {
+      "key": "isa95.equipment_contains",
+      "label": {
+        "en": "contains",
+        "de": "enthält"
+      },
+      "inverse_label": {
+        "en": "is in",
+        "de": "liegt in"
+      },
+      "description": {
+        "en": "The equipment modules of a work unit, modules in modules, and the signals, parameters, documents and plain elements of a module. Whoever may see a part sees what it holds.",
+        "de": "Die Ausrüstungsmodule einer Maschine, Module in Modulen und die Signale, Parameter, Dokumente und einfachen Elemente eines Moduls. Wer einen Teil sehen darf, sieht, was er enthält."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "core.work_unit",
+        "isa95.equipment_module"
+      ],
+      "to_types": [
+        "isa95.equipment_module",
+        "core.signal",
+        "core.parameter",
+        "core.document",
+        "core.element"
+      ],
+      "pairs": [
+        [
+          "core.work_unit",
+          "isa95.equipment_module"
+        ],
+        [
+          "isa95.equipment_module",
+          "isa95.equipment_module"
+        ],
+        [
+          "isa95.equipment_module",
+          "core.signal"
+        ],
+        [
+          "isa95.equipment_module",
+          "core.parameter"
+        ],
+        [
+          "isa95.equipment_module",
+          "core.document"
+        ],
+        [
+          "isa95.equipment_module",
+          "core.element"
+        ]
+      ],
+      "acyclic": true,
+      "access": "forward",
+      "max_per_target": 1,
+      "held_by": "to",
+      "role": "placement",
+      "properties": [
+        {
+          "key": "installed_at",
+          "label": {
+            "en": "Installed at",
+            "de": "Eingebaut am"
+          },
+          "description": {
+            "en": "Since when the node is in this place",
+            "de": "Seit wann der Node an diesem Ort ist"
+          },
+          "data_type": "datetime"
+        }
+      ]
+    },
+    {
+      "key": "isa95.runs_on",
+      "label": {
+        "en": "runs on",
+        "de": "läuft auf"
+      },
+      "inverse_label": {
+        "en": "runs",
+        "de": "führt aus"
+      },
+      "description": {
+        "en": "Where a master recipe runs (ISA-95 equipment specification of a process segment), with the numbers the control system runs it by there.",
+        "de": "Wo eine Rezeptur läuft (ISA-95 Anlagenspezifikation eines Prozesssegments), mit den Nummern, unter denen die Steuerung sie dort ausführt."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "isa95.master_recipe"
+      ],
+      "to_types": [
+        "core.work_center",
+        "core.work_unit"
+      ],
+      "held_by": "from",
+      "properties": [
+        {
+          "key": "plc_recipe_no",
+          "label": {
+            "en": "Control recipe number",
+            "de": "Rezeptnummer der Steuerung"
+          },
+          "data_type": "integer",
+          "min_value": 0
+        },
+        {
+          "key": "plc_record_no",
+          "label": {
+            "en": "Control record number",
+            "de": "Datensatznummer der Steuerung"
+          },
+          "data_type": "integer",
+          "min_value": 0
+        }
+      ]
+    },
+    {
+      "key": "isa95.recipe_of",
+      "label": {
+        "en": "is recipe of",
+        "de": "ist Rezeptur von"
+      },
+      "inverse_label": {
+        "en": "has recipe",
+        "de": "hat Rezeptur"
+      },
+      "description": {
+        "en": "The material a master recipe produces (ISA-95 material specification of the product definition): a node whose type carries the trait material, such as an item of the ERP.",
+        "de": "Das Material, das eine Rezeptur herstellt (ISA-95 Materialspezifikation der Produktdefinition): ein Node, dessen Typ das Merkmal material trägt, etwa ein Artikel des ERP."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "isa95.master_recipe"
+      ],
+      "held_by": "from",
+      "to_trait": "material",
+      "properties": [
+        {
+          "key": "valid_from",
+          "label": {
+            "en": "Valid from",
+            "de": "Gültig ab"
+          },
+          "data_type": "date"
+        },
+        {
+          "key": "valid_until",
+          "label": {
+            "en": "Valid until",
+            "de": "Gültig bis"
+          },
+          "data_type": "date"
+        }
+      ]
+    },
+    {
+      "key": "isa95.feeds",
+      "label": {
+        "en": "supplies",
+        "de": "beliefert"
+      },
+      "inverse_label": {
+        "en": "is supplied by",
+        "de": "wird beliefert von"
+      },
+      "description": {
+        "en": "Material flow (ISA-95 material segment between process segments): one work center passes material on to another, such as a mixer to a filling line. Entered by people or derived from the ERP's orders.",
+        "de": "Materialfluss (ISA-95 Materialsegment zwischen Prozesssegmenten): Ein Arbeitsbereich gibt Material an einen anderen weiter, etwa ein Mischer an eine Abfüllanlage. Von Personen erfasst oder aus den Aufträgen des ERP abgeleitet."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "core.work_center",
+        "core.work_unit"
+      ],
+      "to_types": [
+        "core.work_center",
+        "core.work_unit"
+      ],
+      "held_by": "from",
+      "properties": [
+        {
+          "key": "line",
+          "label": {
+            "en": "Pipe",
+            "de": "Leitung"
+          },
+          "data_type": "text",
+          "max_length": 128
+        }
+      ]
+    },
+    {
+      "key": "isa95.executes",
+      "label": {
+        "en": "executes",
+        "de": "führt aus"
+      },
+      "inverse_label": {
+        "en": "executed by",
+        "de": "ausgeführt von"
+      },
+      "description": {
+        "en": "The master recipe a job response ran (ISA-95 work master).",
+        "de": "Die Rezeptur, die ein Produktionslauf ausgeführt hat (ISA-95 Work Master)."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "isa95.job_response"
+      ],
+      "to_types": [
+        "isa95.master_recipe"
+      ],
+      "max_per_source": 1,
+      "held_by": "from"
+    },
+    {
+      "key": "isa95.performed_on",
+      "label": {
+        "en": "performed on",
+        "de": "gelaufen auf"
+      },
+      "inverse_label": {
+        "en": "performed",
+        "de": "hat ausgeführt"
+      },
+      "description": {
+        "en": "The work center or work unit a job response ran on (ISA-95 equipment actual).",
+        "de": "Der Arbeitsbereich oder die Maschine, auf der ein Produktionslauf lief (ISA-95 Equipment Actual)."
+      },
+      "domain": "core.plant_model",
+      "from_types": [
+        "isa95.job_response"
+      ],
+      "to_types": [
+        "core.work_center",
+        "core.work_unit"
+      ],
+      "max_per_source": 1,
+      "held_by": "from"
+    }
+  ],
+  "hierarchies": [
+    {
+      "key": "isa95.equipment",
+      "label": {
+        "en": "Plant",
+        "de": "Anlage"
+      },
+      "description": {
+        "en": "Enterprise, sites, areas, work centers and work units, and their equipment modules.",
+        "de": "Unternehmen, Standorte, Bereiche, Arbeitsbereiche und Arbeitseinheiten, und ihre Ausrüstungsmodule."
+      },
+      "edge_types": [
+        "core.contains",
+        "isa95.equipment_contains"
+      ],
+      "levels": [
+        "core.enterprise",
+        "core.site",
+        "core.area",
+        "core.work_center",
+        "core.work_unit",
+        "isa95.equipment_module"
+      ],
+      "roots": [
+        "core.enterprise",
+        "core.site"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "key": "isa95.plant",
+      "label": {
+        "en": "Plant hierarchy",
+        "de": "Anlagenhierarchie"
+      },
+      "description": {
+        "en": "The equipment hierarchy alone: enterprise, sites, areas, work centers and work units, level by level.",
+        "de": "Nur die Anlagenhierarchie: Unternehmen, Standorte, Bereiche, Arbeitsbereiche und Arbeitseinheiten, Ebene für Ebene."
+      },
+      "kind": "hierarchy",
+      "hierarchy": "isa95.equipment"
+    },
+    {
+      "key": "isa95.material_flow",
+      "label": {
+        "en": "Material flow",
+        "de": "Materialfluss"
+      },
+      "description": {
+        "en": "Work centers and work units with the material they pass on.",
+        "de": "Arbeitsbereiche und Maschinen mit dem Material, das sie weitergeben."
+      },
+      "kind": "graph",
+      "node_types": [
+        "core.work_center",
+        "core.work_unit"
+      ]
+    },
+    {
+      "key": "isa95.recipes",
+      "label": {
+        "en": "Recipes and equipment",
+        "de": "Rezepturen und Anlagen"
+      },
+      "description": {
+        "en": "Master recipes and the work centers and work units they run on.",
+        "de": "Rezepturen und die Arbeitsbereiche und Maschinen, auf denen sie laufen."
+      },
+      "kind": "graph",
+      "node_types": [
+        "isa95.master_recipe",
+        "core.work_center",
+        "core.work_unit"
+      ]
+    }
+  ]
+}

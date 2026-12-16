@@ -9,6 +9,7 @@ tombstone case actually decodes to `None` instead of crashing the client
 from __future__ import annotations
 
 import asyncio
+import time
 
 import colca_data_contracts  # noqa: F401 - installs the UNS "prefix=colca" patch
 import franzmq
@@ -21,6 +22,7 @@ from paho.mqtt.client import MQTTMessage
 from chaski.dataops import watch
 from chaski.dataops.base import Producer
 from chaski.dataops.triggers import on_constant, on_signal
+from chaski.door import KvEntry
 from chaski.service import tolerate_undecodable
 
 NODE_ID = "n-1"
@@ -60,8 +62,17 @@ class Watcher(Producer):
         self.signals.append(signal)
 
 
+CATALOG_PATH = "catalog/products/sku-1"
+
+
+def _entry(path: str, *, contract: str = "_Constant", node_id: str = NODE_ID) -> KvEntry:
+    return KvEntry(
+        path=path, node_id=node_id, topic=f"colca/v1/{contract}/{node_id}/{path}", payload={}, ts=0.0, offset=1
+    )
+
+
 def _attach(*, door=None):
-    door = door or FakeDoor()
+    door = door or FakeDoor([_entry(CATALOG_PATH)])
     return Watcher().attach(FakeRuntime(door, buffer=None)), door
 
 
@@ -115,9 +126,11 @@ def test_start_subscribes_one_topic_per_declared_path_scoped_to_the_node():
     n = watch.start(client, NODE_ID, door, loop, constant_triggers, signal_triggers)
 
     assert n == 3
+    # The pattern catalog/# is resolved to the paths it matches now (Z3: no
+    # +/# filter over MQTT).
     assert client.subscribed_topics == {
         f"colca/v1/_Constant/{NODE_ID}/line1/operator/setpoint",
-        f"colca/v1/_Constant/{NODE_ID}/catalog/#",
+        f"colca/v1/_Constant/{NODE_ID}/{CATALOG_PATH}",
         f"colca/v1/_Signal/{NODE_ID}/line1/temperature",
     }
 
@@ -330,3 +343,142 @@ async def test_handler_exception_is_logged_and_does_not_stop_the_client(caplog):
         await asyncio.sleep(0.05)
 
     assert any("boom" in r.message or "boom" in str(r.exc_info) for r in caplog.records)
+
+
+# ─── patterns: resolved to exact paths, never a +/# filter (Z3) ───────────
+
+
+class _Hints:
+    """Stands in for the door's stream hints: ``fire()`` is one hint."""
+
+    def __init__(self):
+        self.opened: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
+        self.on_change = None
+        self.closed = False
+
+    def __call__(self, streams, contracts, on_change):
+        self.opened.append((tuple(streams), tuple(contracts)))
+        self.on_change = on_change
+        return self
+
+    def fire(self):
+        self.on_change(())
+
+    def close(self):
+        self.closed = True
+
+
+def _pattern_start(door, client_id="watch-pattern"):
+    instance = Watcher().attach(FakeRuntime(door, buffer=None))
+    constant_triggers, signal_triggers = watch.gather_triggers([instance])
+    client = franzmq.Client(client_id=client_id)
+    hints, watches = _Hints(), []
+    watch.start(
+        client,
+        NODE_ID,
+        door,
+        asyncio.new_event_loop(),
+        constant_triggers,
+        signal_triggers,
+        watches=watches,
+        hints=hints,
+    )
+    return instance, client, hints, watches
+
+
+def _filters(client) -> set[str]:
+    return {t for t in client.subscribed_topics if "#" in t or "+" in t}
+
+
+def test_a_pattern_subscribes_no_filter_only_the_paths_it_matches():
+    door = FakeDoor(
+        [
+            _entry("catalog/products/sku-1"),
+            _entry("catalog"),  # '#' also matches the parent level
+            _entry("catalogue/x"),  # same literal prefix, other level: no match
+            _entry("line1/operator/setpoint"),
+            _entry("catalog/other-node", node_id="n-2"),
+        ]
+    )
+    _instance, client, hints, watches = _pattern_start(door)
+    assert _filters(client) == set()
+    assert f"colca/v1/_Constant/{NODE_ID}/catalog/products/sku-1" in client.subscribed_topics
+    assert f"colca/v1/_Constant/{NODE_ID}/catalog" in client.subscribed_topics
+    assert not any("catalogue" in t or "other-node" in t for t in client.subscribed_topics)
+    # one hint subscription for the contract, handed to the service to close
+    assert hints.opened == [(watch.RECORD_STREAMS, ("_Constant",))]
+    assert watches == [hints]
+
+
+def test_a_path_that_appears_later_is_subscribed_on_the_next_hint():
+    door = FakeDoor([])
+    _instance, client, hints, _w = _pattern_start(door, "watch-later")
+    before = set(client.subscribed_topics)
+    door.entries.append(_entry("catalog/new"))
+    hints.fire()
+    assert client.subscribed_topics - before == {f"colca/v1/_Constant/{NODE_ID}/catalog/new"}
+    assert _filters(client) == set()
+
+
+def test_a_retired_path_stays_subscribed_for_its_tombstone():
+    door = FakeDoor([_entry("catalog/a")])
+    _instance, client, hints, _w = _pattern_start(door, "watch-retire")
+    door.entries.clear()
+    hints.fire()
+    assert f"colca/v1/_Constant/{NODE_ID}/catalog/a" in client.subscribed_topics
+
+
+@run_async
+async def test_a_record_at_a_resolved_path_reaches_the_pattern_handler():
+    door = FakeDoor([_entry("catalog/products/sku-9")])
+    instance = Watcher().attach(FakeRuntime(door, buffer=None))
+    constant_triggers, signal_triggers = watch.gather_triggers([instance])
+    client = franzmq.Client(client_id="watch-pattern-deliver")
+    watch.start(client, NODE_ID, door, asyncio.get_running_loop(), constant_triggers, signal_triggers, hints=_Hints())
+    payload = Constant(id="c-9", name="w", data_type=ConstantDataType.FLOAT64, value=3.0).encode()
+    _deliver(client, f"colca/v1/_Constant/{NODE_ID}/catalog/products/sku-9", payload)
+    await asyncio.sleep(0.05)
+    assert [c.value for c in instance.catalog] == [3.0]
+
+
+def test_a_failed_resolve_at_start_waits_for_the_first_hint(caplog):
+    class Down(FakeDoor):
+        down = True
+
+        def kv(self, prefix="", *, contract=None):
+            if self.down:
+                raise ConnectionError("door away")
+            return super().kv(prefix, contract=contract)
+
+    door = Down([_entry("catalog/x")])
+    with caplog.at_level("WARNING", logger="chaski.dataops.watch"):
+        _instance, client, hints, _w = _pattern_start(door, "watch-down")
+    assert "resolving catalog/# failed" in caplog.text
+    door.down = False
+    hints.fire()
+    assert f"colca/v1/_Constant/{NODE_ID}/catalog/x" in client.subscribed_topics
+
+
+def test_the_default_hints_are_the_doors_watch_narrowed_to_the_contract():
+    door = FakeDoor([_entry(CATALOG_PATH)])
+    instance = Watcher().attach(FakeRuntime(door, buffer=None))
+    constant_triggers, signal_triggers = watch.gather_triggers([instance])
+    watches: list = []
+    watch.start(
+        franzmq.Client(client_id="watch-default-hints"),
+        NODE_ID,
+        door,
+        asyncio.new_event_loop(),
+        constant_triggers,
+        signal_triggers,
+        watches=watches,
+    )
+    try:
+        assert len(watches) == 1
+        deadline = time.monotonic() + 2
+        while not door.watched and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert door.watched[0] == (watch.RECORD_STREAMS, ("_Constant",))
+    finally:
+        for w in watches:
+            w.close()

@@ -1,0 +1,198 @@
+{
+ "format": "feed-vector/1",
+ "id": "forward-unknown-core",
+ "core": true,
+ "source": "20 §3.3 forward rule (core, B59)",
+ "description": "A reader of the core meets values it does not know: an unknown kind is skipped; an unknown op with a record replaces like 'updated' and takes history only from a carried event; an unknown op with a tombstone removes like 'ended' without an end in the history; unknown fields are ignored; an unknown actor kind leaves the entry valid.",
+ "reader": {
+  "holds_state": true
+ },
+ "steps": [
+  {
+   "feed": {
+    "entries": [
+     {
+      "pos": 1,
+      "tx": 1,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 1
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 1
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "x_future_field": {
+       "a": 1
+      }
+     },
+     {
+      "pos": 2,
+      "tx": 2,
+      "kind": "x.widget",
+      "op": "created",
+      "id": "01JFNW00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 2
+      },
+      "record": {
+       "id": "01JFNW00000000000000000000"
+      }
+     },
+     {
+      "pos": 3,
+      "tx": 3,
+      "kind": "node",
+      "op": "x.renumbered",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 3
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "renumbered",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 3
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 4,
+      "tx": 4,
+      "kind": "node",
+      "op": "x.renumbered",
+      "id": "01JFNA00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 4
+      },
+      "record": {
+       "id": "01JFNA00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "again",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 4
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      },
+      "event": {
+       "ev": "01JFEVRENUM000000000000000",
+       "change": "x.renumbered",
+       "recorded_at": "2026-12-14T10:00:00.000Z",
+       "effective_at": "2026-12-14T10:00:00.000Z",
+       "actor": {
+        "kind": "x.robot",
+        "serial": "R2"
+       }
+      }
+     },
+     {
+      "pos": 5,
+      "tx": 5,
+      "kind": "node",
+      "op": "created",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 5
+      },
+      "record": {
+       "id": "01JFNB00000000000000000000",
+       "type": "core.work_unit",
+       "display_name": "000000",
+       "owned_by": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 5
+       },
+       "created_at": "2026-12-14T10:00:00.000Z",
+       "updated_at": "2026-12-14T10:00:00.000Z",
+       "properties": {}
+      }
+     },
+     {
+      "pos": 6,
+      "tx": 6,
+      "kind": "node",
+      "op": "x.vanished",
+      "id": "01JFNB00000000000000000000",
+      "version": {
+       "hn": 0,
+       "gen": 1,
+       "seq": 6
+      },
+      "tombstone": {
+       "id": "01JFNB00000000000000000000",
+       "kind": "node",
+       "type": "core.work_unit",
+       "owner": "01JFINSTLEAF00000000000000",
+       "version": {
+        "hn": 0,
+        "gen": 1,
+        "seq": 6
+       },
+       "reason": "x.vanished",
+       "at": "2026-12-14T10:00:00.000Z"
+      }
+     }
+    ],
+    "next_cursor": "gf2.c",
+    "more": false,
+    "head": {
+     "pos": 6
+    },
+    "epoch": "e1",
+    "initial_sync": false
+   }
+  }
+ ],
+ "expect": {
+  "state": {
+   "node/01JFNA00000000000000000000": [
+    0,
+    1,
+    4
+   ]
+  },
+  "events": [
+   "01JFEVRENUM000000000000000"
+  ],
+  "ends": {},
+  "actor_kinds": [
+   "x.robot"
+  ]
+ }
+}

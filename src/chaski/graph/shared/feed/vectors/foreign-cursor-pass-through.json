@@ -1,0 +1,29 @@
+{
+ "format": "feed-vector/1",
+ "id": "foreign-cursor-pass-through",
+ "core": true,
+ "source": "20 §3.15.1 rule 4",
+ "description": "The same 400 for a reader that holds no state: it starts again without a cursor and reports nothing.",
+ "reader": {
+  "holds_state": false
+ },
+ "steps": [
+  {
+   "error": {
+    "status": 400,
+    "body": {
+     "code": "cursor_mismatch",
+     "detail": "cursor of another principal"
+    }
+   }
+  }
+ ],
+ "expect": {
+  "actions": [
+   {
+    "do": "restart_without_cursor"
+   }
+  ],
+  "findings": []
+ }
+}
