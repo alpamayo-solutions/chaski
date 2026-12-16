@@ -16,6 +16,7 @@ the same hash. The other files are named by the SHA-256 of their bytes.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -49,11 +50,16 @@ def read_json(path: str) -> Any:
     return json.loads(read_bytes(path))
 
 
-@cache
 def nodeset(key: str) -> dict[str, Any]:
-    """A shared NodeSet by key (``core``, ``isa95``), as its document.
-    Raises :class:`KeyError` for a NodeSet the shared package does not ship:
-    a product's own NodeSets are not part of chaski."""
+    """A shared NodeSet by key (``core``, ``isa95``), as its document (a
+    fresh copy; the cached one stays untouched). Raises :class:`KeyError`
+    for a NodeSet the shared package does not ship: a product's own NodeSets
+    are not part of chaski."""
+    return copy.deepcopy(_nodeset(key))
+
+
+@cache
+def _nodeset(key: str) -> dict[str, Any]:
     for name, entry in read_json("MANIFEST.json")["files"].items():
         if entry["nodeset"] == key:
             doc: dict[str, Any] = read_json(name)
@@ -66,10 +72,10 @@ def shared_types() -> dict[str, dict[str, Any]]:
     ``extends`` folded to a list of its ancestors (``ancestors``)."""
     types: dict[str, dict[str, Any]] = {}
     for entry in read_json("MANIFEST.json")["files"].values():
-        doc = nodeset(entry["nodeset"])
+        doc = _nodeset(entry["nodeset"])
         for kind in ("node_types", "edge_types"):
             for t in doc.get(kind, []):
-                types[t["key"]] = {**t, "kind": kind[:-6]}
+                types[t["key"]] = {**copy.deepcopy(t), "kind": kind[:-6]}
     for key, t in types.items():
         chain, seen, cur = [], {key}, t.get("extends")
         while isinstance(cur, str) and cur not in seen:

@@ -63,3 +63,43 @@ def test_failures_while_the_link_stays_up_back_off():
         assert 1 <= len(door.attempts) <= 2, door.attempts
     finally:
         watch.close()
+
+
+class _OldNode:
+    """A colcad that does not know the ``annotations`` stream: 400 for a
+    request that names it."""
+
+    def __init__(self) -> None:
+        self.requests: list[list[str]] = []
+
+    def watch(self, streams, *, stop, contracts=(), interval_ms=None):
+        streams = list(streams)
+        self.requests.append(streams)
+        if "annotations" in streams:
+            request = httpx.Request("GET", "http://node/watch")
+            raise httpx.HTTPStatusError("400", request=request, response=httpx.Response(400, request=request))
+        yield type("Hint", (), {"streams": streams})()
+        while not stop():
+            time.sleep(0.01)
+
+
+def test_an_old_node_is_watched_again_at_once_without_the_stream_it_does_not_know():
+    node = _OldNode()
+    watch = StreamChanges(node, ["entities", "definitions", "annotations"]).start()
+    try:
+        _wait(lambda: watch.connected, timeout=1.0)
+        assert node.requests == [["entities", "definitions", "annotations"], ["entities", "definitions"]]
+        assert watch.dropped == {"annotations"}
+    finally:
+        watch.close()
+
+
+def test_a_watch_of_only_an_optional_stream_keeps_it():
+    node = _OldNode()
+    watch = StreamChanges(node, ["annotations"]).start()
+    try:
+        _wait(lambda: len(node.requests) >= 1)
+        time.sleep(0.1)
+        assert watch.dropped == set() and not watch.connected
+    finally:
+        watch.close()

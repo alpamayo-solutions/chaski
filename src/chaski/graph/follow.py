@@ -41,7 +41,11 @@ class Follower:
 
     ``domains`` is ``"*"`` (every domain the principal reads now and later)
     or a list. ``on_page`` is called after every applied page with the state;
-    ``reauthenticate`` after ``403 rights_changed`` before the next request.
+    the events of that page are in ``state.taken`` during the call and are
+    cleared after it, so a follower that runs for weeks holds no history
+    (pass ``FeedState(on_event=...)`` to get each event as it is taken).
+    ``reauthenticate`` after ``403 rights_changed`` or ``401`` before the
+    next request.
     """
 
     def __init__(
@@ -94,8 +98,10 @@ class Follower:
             self._pending = {}
         try:
             if self._pending is not None:
-                request, self._pending = self._pending, None
-                self._snapshot(request)
+                # cleared only once the snapshot is done: an error or a lost
+                # connection on the way takes the same snapshot again
+                self._snapshot(self._pending)
+                self._pending = None
             else:
                 self._feed_page()
             self._backoff.reset()
@@ -130,8 +136,12 @@ class Follower:
                 raise RuntimeError("snapshot page without done and without a new next_cursor")
             cursor = nxt
         self.caught_up = False
+        self._page_done()
+
+    def _page_done(self) -> None:
         if self.on_page is not None:
             self.on_page(self.state)
+        self.state.take_events()
 
     # -- stream ----------------------------------------------------------------
 
@@ -148,8 +158,7 @@ class Follower:
         self.state.feed_page(page)
         if not page.get("initial_sync") and not page.get("more"):
             self.caught_up = True
-        if self.on_page is not None:
-            self.on_page(self.state)
+        self._page_done()
 
     # -- rule 7 ------------------------------------------------------------------
 

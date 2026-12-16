@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import copy
 from collections import OrderedDict
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -79,6 +79,12 @@ class Profile:
         it completely (the core then skips it)."""
         return False
 
+    def takes_history(self, op: str | None) -> bool:
+        """Whether an event an entry of ``op`` carries becomes history. A
+        profile denies it for an op of its own that makes no history (PREKIT:
+        ``prekit.restamped``); the core takes a carried event."""
+        return True
+
     def entry_extra(self, entry: Mapping[str, Any]) -> dict[str, Any]:
         """Fields of an entry or snapshot item to keep next to the record."""
         return {}
@@ -112,6 +118,14 @@ class FeedState:
     ``holds_state`` says whether the reader keeps state from the stream (a
     mirror) or only passes events on; it changes what follows a ``400
     cursor_mismatch`` (rule 7).
+
+    Events taken collect in :attr:`taken` until :meth:`take_events` collects
+    them; a long-running reader must collect them (the
+    :class:`~chaski.graph.follow.Follower` does after every page). With
+    ``on_event`` every event goes to that callback and is not kept.
+
+    Not thread-safe: read the state only from the thread that applies pages
+    (for a follower: inside ``on_page``).
     """
 
     def __init__(
@@ -120,6 +134,7 @@ class FeedState:
         *,
         holds_state: bool = True,
         event_memory: int = DEFAULT_EVENT_MEMORY,
+        on_event: Callable[[dict[str, Any]], Any] | None = None,
     ) -> None:
         self.profile = profile
         self.holds_state = holds_state
@@ -128,8 +143,10 @@ class FeedState:
         self.gone: dict[str, tuple[int, int, int]] = {}
         self._events: OrderedDict[str, None] = OrderedDict()
         self._event_memory = int(event_memory)
-        #: Every event taken, once each, in order of arrival.
+        #: The events taken since the last :meth:`take_events`, once each, in
+        #: order of arrival (empty with ``on_event``).
         self.taken: list[dict[str, Any]] = []
+        self.on_event = on_event
         #: key -> {"at": t} (history end) or a profile's own form.
         self.ends: dict[str, dict[str, Any]] = {}
         #: What the caller must do next (rule 7), oldest first.
@@ -154,7 +171,12 @@ class FeedState:
                 "partial": "from" in request,
                 "seen": set(),
                 "sweep_due": False,
+                "done": False,
             }
+            if page.get("replace"):
+                # Versions before a replacing snapshot do not compare with
+                # the new ones; the removals remembered for rule 1 go too.
+                self.gone.clear()
         replace = bool(page.get("replace"))
         for item in page.get("records", []):
             kind = item.get("kind")
@@ -173,6 +195,7 @@ class FeedState:
         if page.get("done"):
             self.feed_cursor = page.get("feed_cursor")
             self._snap["sweep_due"] = not self._snap["partial"]
+            self._snap["done"] = True
 
     def _newer(self, key: str, ver: tuple[int, int, int]) -> bool:
         held = self.held.get(key)
@@ -189,13 +212,15 @@ class FeedState:
         if page.get("next_cursor"):
             self.feed_cursor = page["next_cursor"]
         snap = self._snap
-        if snap is not None and snap["sweep_due"] and not page.get("initial_sync"):
-            # After an ordinary or a replacing snapshot over old state: remove
-            # every record the snapshot did not name and the stream did not
-            # bring (§6, last paragraph).
-            sid, seen = snap["id"], snap["seen"]
-            for key in [k for k, h in self.held.items() if h.tag != sid and k not in seen]:
-                del self.held[key]
+        if snap is not None and snap["done"] and not page.get("initial_sync"):
+            if snap["sweep_due"]:
+                # After an ordinary or a replacing snapshot over old state:
+                # remove every record the snapshot did not name and the
+                # stream did not bring (§6, last paragraph).
+                sid, seen = snap["id"], snap["seen"]
+                for key in [k for k, h in self.held.items() if h.tag != sid and k not in seen]:
+                    del self.held[key]
+            # a partial snapshot sweeps nothing; its bookkeeping ends here too
             self._snap = None
 
     def _entry(self, e: Mapping[str, Any]) -> None:
@@ -218,7 +243,7 @@ class FeedState:
                 return  # rule 1
             self.held[key] = Held(ver, e["record"], None, self.profile.entry_extra(e))
             self.gone.pop(key, None)
-            if "event" in e:
+            if "event" in e and self.profile.takes_history(op):
                 self._event(e["event"])  # an unknown op: history only from a carried event
             return
         if "tombstone" in e:
@@ -234,7 +259,7 @@ class FeedState:
             elif known:
                 self.profile.removed(self, key, e)
             # an unknown op with a tombstone: removed as for ended, no end
-            if known and "event" in e:
+            if known and "event" in e and self.profile.takes_history(op):
                 self._event(e["event"])
             return
         # neither record nor tombstone: skip (forward rule)
@@ -246,7 +271,10 @@ class FeedState:
         self._events[ev_id] = None
         if len(self._events) > self._event_memory:
             self._events.popitem(last=False)
-        self.taken.append(dict(ev))
+        if self.on_event is not None:
+            self.on_event(dict(ev))
+        else:
+            self.taken.append(dict(ev))
 
     # -- errors (rule 7) ---------------------------------------------------
 
@@ -279,6 +307,10 @@ class FeedState:
                 self.findings.append("consumer_cursor_foreign")
             else:
                 self.actions.append({"do": "restart_without_cursor"})
+        elif status == 401:
+            # an expired token: sign in again, then read on where we were
+            self.actions.append({"do": "reauthenticate"})
+            self.actions.append({"do": "retry"})
         elif status == 403 and code == "feed_requires_instance_read":
             self.actions.append({"do": "stop"})
         else:
@@ -288,7 +320,8 @@ class FeedState:
 
     @property
     def events(self) -> list[str]:
-        """The ids of the events taken, in order."""
+        """The ids of the events taken since the last :meth:`take_events`,
+        in order."""
         return [ev["ev"] for ev in self.taken]
 
     def get(self, kind: str, ident: str, nodeset: str | None = None) -> dict[str, Any] | None:
@@ -328,6 +361,11 @@ class FeedState:
             if all(isinstance(n, str) and f"node/{n}" in self.held and not self.is_deleted(n) for n in ends):
                 out.append(key[5:])
         return sorted(out)
+
+    def take_events(self) -> list[dict[str, Any]]:
+        """The events taken since the last call, cleared."""
+        out, self.taken = self.taken, []
+        return out
 
     def take_actions(self) -> list[dict[str, Any]]:
         """The pending actions, cleared."""

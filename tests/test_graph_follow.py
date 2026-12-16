@@ -315,3 +315,92 @@ def test_on_page_sees_every_applied_page():
     f.step()
     f.step()
     assert seen == [1, 2]
+
+
+# -- review fixes (S1, k2, k3, k4, k5, k6) ---------------------------------------
+
+
+def test_the_follower_clears_the_events_after_on_page():
+    ev = dict(_entry(1, "B", 1, "created"), event={"ev": "E1", "actor": {"kind": "user"}})
+    door = ScriptedDoor([], [{"entries": [ev], "next_cursor": "gf2.1"}, {"entries": [ev], "next_cursor": "gf2.2"}])
+    seen: list[list[str]] = []
+    state = FeedState(holds_state=False)
+    f = Follower(door, state, on_page=lambda s: seen.append(list(s.events)))
+    f.step()
+    f.step()
+    assert seen == [["E1"], []]  # the double stays known after the list was cleared
+    assert state.taken == []
+
+
+def test_on_event_gets_each_event_and_nothing_is_kept():
+    got: list[str] = []
+    state = FeedState(on_event=lambda ev: got.append(ev["ev"]))
+    state.feed_page({"entries": [dict(_entry(1, "B", 1, "created"), event={"ev": "E1"})]})
+    assert got == ["E1"] and state.taken == []
+
+
+def test_take_events_returns_and_clears():
+    state = FeedState()
+    state.feed_page({"entries": [dict(_entry(1, "B", 1, "created"), event={"ev": "E1"})]})
+    assert [e["ev"] for e in state.take_events()] == ["E1"]
+    assert state.take_events() == []
+
+
+def test_a_snapshot_cut_off_by_a_lost_connection_is_taken_again():
+    door = ScriptedDoor(
+        [
+            {"records": [_snap_item("A")], "snapshot": "s1", "next_cursor": "gs2.1"},
+            httpx.ConnectError("refused"),
+            {"records": [_snap_item("A")], "snapshot": "s2", "done": True, "feed_cursor": "gf2.0"},
+        ],
+        [],
+    )
+    state = FeedState()
+    f = Follower(door, state, sleep=lambda _s: None)
+    f._pending = {"replace": True}
+    state.feed_cursor = "gf2.old"
+    f.step()  # cut off
+    assert f._pending == {"replace": True}
+    f.step()
+    assert door.snapshot_calls[2]["replace"] is True and f._pending is None
+    assert state.feed_cursor == "gf2.0"
+
+
+def test_a_partial_snapshot_ends_its_bookkeeping_on_the_first_stream_page():
+    state = FeedState()
+    state.snapshot_page({"records": [_snap_item("A")], "snapshot": "s", "done": True, "feed_cursor": "gf2.0"})
+    state.feed_page({"entries": [], "next_cursor": "gf2.0", "initial_sync": False})
+    state.snapshot_page(
+        {"records": [_snap_item("B")], "snapshot": "p", "done": True, "feed_cursor": "gf2.1"}, {"from": "gf2.0"}
+    )
+    state.feed_page({"entries": [_entry(2, "C", 1, "created")], "next_cursor": "gf2.2", "initial_sync": False})
+    assert state._snap is None
+    assert set(state.held) == {"node/A", "node/B", "node/C"}
+
+
+def test_a_replacing_snapshot_forgets_the_removals():
+    state = FeedState()
+    tomb = {"kind": "node", "op": "ended", "id": "A", "version": {"hn": 0, "gen": 1, "seq": 5}, "tombstone": {}}
+    state.feed_page({"entries": [tomb]})
+    assert "node/A" in state.gone
+    state.snapshot_page({"records": [], "snapshot": "r", "replace": True, "done": True, "feed_cursor": "gf3.0"})
+    assert state.gone == {}
+
+
+def test_a_401_signs_in_again_and_retries():
+    signed: list[int] = []
+    slept: list[float] = []
+    door = ScriptedDoor([], [GraphError(401, {"code": "unauthorized", "detail": "x"}), {"entries": []}])
+    f = Follower(door, FeedState(holds_state=False), reauthenticate=lambda: signed.append(1), sleep=slept.append)
+    f.step()
+    assert signed == [1] and len(slept) == 1
+
+
+def test_a_2xx_without_json_is_a_graph_error():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html>proxy</html>")
+
+    door = GraphDoor(httpx.Client(transport=httpx.MockTransport(handler), base_url="http://door"))
+    with pytest.raises(GraphError) as exc:
+        door.schema()
+    assert exc.value.status == 502

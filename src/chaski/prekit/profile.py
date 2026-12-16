@@ -3,7 +3,7 @@
 What PREKIT adds to the shared core, evaluated by a reader that knows it:
 
 * ``prekit.restamped``: a higher version with the same content; replaced, no
-  history (the core rules already do that for a known op with a record).
+  history, also when the entry carries an event (``takes_history``).
 * ``prekit.swept``: removed without an event of the owner; the history end is
   unknown, at the latest ``applied_at``, never "now".
 * ``prekit.handed_over``: no end, only the change of owner
@@ -12,7 +12,8 @@ What PREKIT adds to the shared core, evaluated by a reader that knows it:
   of a node in the namespace view, applied without a version. The trash is
   derived over the place rows (rule 5 of the profile).
 * ``403 rights_changed``: the data of a lost domain is found by the entry
-  field ``domain``.
+  field ``domain``; place rows go with it (by their own ``domain``, or with
+  the node they place).
 
 Rule 8 of the profile: no seal verdict is drawn from ``revision``,
 ``authorized_revision`` or ``parts_hash``; only the instance's door says
@@ -35,14 +36,15 @@ RESTAMPED = "prekit.restamped"
 
 class PrekitProfile(Profile):
     """The PREKIT extensions; its state lives in ``state.ext["prekit"]``
-    (``placements``: node id -> place row, ``owner_changes``: key -> new
+    (``placements``: node id -> place row, ``placement_domains``: node id ->
+    the ``domain`` its place row came with, ``owner_changes``: key -> new
     owner)."""
 
     name = "prekit"
     ops = frozenset({RESTAMPED, SWEPT, HANDED_OVER, PLACED})
 
     def init(self, state: FeedState) -> None:
-        state.ext[self.name] = {"placements": {}, "owner_changes": {}}
+        state.ext[self.name] = {"placements": {}, "placement_domains": {}, "owner_changes": {}}
 
     def _ext(self, state: FeedState) -> dict[str, Any]:
         return state.ext[self.name]
@@ -50,10 +52,19 @@ class PrekitProfile(Profile):
     def placements(self, state: FeedState) -> dict[str, dict[str, Any]]:
         return self._ext(state)["placements"]
 
+    def _place(self, state: FeedState, source: Mapping[str, Any]) -> None:
+        node_id = source["id"]
+        self.placements(state)[node_id] = dict(source[PLACEMENT])
+        domains = self._ext(state)["placement_domains"]
+        if "domain" in source:
+            domains[node_id] = source["domain"]
+        else:
+            domains.pop(node_id, None)
+
     def snapshot_item(self, state: FeedState, item: Mapping[str, Any]) -> bool:
         if item.get("kind") == PLACEMENT and isinstance(item.get(PLACEMENT), Mapping):
             # always the current state, also for a node the snapshot skips
-            self.placements(state)[item["id"]] = dict(item[PLACEMENT])
+            self._place(state, item)
             return True
         return False
 
@@ -61,15 +72,19 @@ class PrekitProfile(Profile):
         kind, op = entry.get("kind"), entry.get("op")
         if kind == PLACEMENT:
             if isinstance(entry.get(PLACEMENT), Mapping):
-                self.placements(state)[entry["id"]] = dict(entry[PLACEMENT])
+                self._place(state, entry)
             return True
         if op == PLACED:
             if isinstance(entry.get(PLACEMENT), Mapping):
-                self.placements(state)[entry["id"]] = dict(entry[PLACEMENT])
+                self._place(state, entry)
             if isinstance(entry.get("event"), Mapping):
                 state._event(entry["event"])
             return True
         return False
+
+    def takes_history(self, op: str | None) -> bool:
+        # rule 6 of the profile: a restamp makes no history, whatever it carries
+        return op != RESTAMPED
 
     def entry_extra(self, entry: Mapping[str, Any]) -> dict[str, Any]:
         return {"domain": entry["domain"]} if "domain" in entry else {}
@@ -116,8 +131,16 @@ class PrekitProfile(Profile):
         lost = set(body.get("domains") or [])
         if not lost:
             return False
+        dropped_nodes: set[str] = set()
         for key in [k for k, h in state.held.items() if h.extra.get("domain") in lost]:
             del state.held[key]
+            if key.startswith("node/"):
+                dropped_nodes.add(key[5:])
+        rows = self.placements(state)
+        domains = self._ext(state)["placement_domains"]
+        for node_id in [n for n in rows if n in dropped_nodes or domains.get(n) in lost]:
+            del rows[node_id]
+            domains.pop(node_id, None)
         return True
 
     def observe(self, state: FeedState) -> dict[str, Any]:

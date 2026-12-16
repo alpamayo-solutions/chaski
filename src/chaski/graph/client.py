@@ -99,7 +99,11 @@ class GraphDoor:
             if not isinstance(body, Mapping):
                 body = {}
             raise GraphError(resp.status_code, body)
-        return resp.json()
+        try:
+            return resp.json()
+        except ValueError:
+            # a 2xx that is not JSON (a proxy page): no answer of the door
+            raise GraphError(502, {"code": "bad_answer", "detail": "2xx answer without JSON"}) from None
 
     # -- R1: the register --------------------------------------------------
 

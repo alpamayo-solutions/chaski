@@ -205,6 +205,12 @@ class PatternWatch:
         self.door = door
         self.subscribed: set[str] = set()
         self._lock = threading.Lock()
+        if not _literal_prefix(pattern):
+            log.warning(
+                "watch: pattern %r starts with a wildcard; every hint reads the node's whole %s records",
+                pattern,
+                self.contract,
+            )
 
     def resolve(self) -> int:
         """Subscribe the paths that match now; returns how many were new."""

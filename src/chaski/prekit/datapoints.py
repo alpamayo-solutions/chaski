@@ -45,10 +45,10 @@ def point_of(tag: DataTag | Mapping[str, Any]) -> dict[str, Any]:
     return {
         "id": t["id"],
         "type": DATA_POINT_TYPE,
-        "unique_name": t.get("name"),
-        "display_name": t.get("name"),
+        "unique_name": t.get("name") or "",
+        "display_name": t.get("name") or "",
         "properties": {
-            "address": t.get("source"),
+            "address": t.get("source") or "",
             "is_readable": bool(t.get("is_readable")),
             "is_writable": bool(t.get("is_writable")),
             "data_type": t.get("data_type"),

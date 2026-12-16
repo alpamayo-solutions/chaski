@@ -16,6 +16,10 @@ from .retry import Backoff
 
 log = logging.getLogger(__name__)
 
+#: Streams an older node may not know yet (``annotations`` is newer than
+#: the lowest colca pin): a ``400`` to ``/watch`` drops them.
+OPTIONAL_STREAMS = ("annotations",)
+
 
 @dataclass(frozen=True)
 class StreamChange:
@@ -77,8 +81,14 @@ class StreamChanges:
         disconnected: Callable[[], None] | None = None,
         contracts: Iterable[str] = (),
         on_change: Callable[[tuple[StreamChange, ...]], object] | None = None,
+        optional: Iterable[str] = OPTIONAL_STREAMS,
     ):
         self.on_change = on_change
+        #: Streams an older colcad may not know: on a ``400`` to ``/watch``
+        #: they are left out and the subscription is made again without them
+        #: (their signals then never ring from this watch).
+        self.optional = frozenset(optional)
+        self.dropped: set[str] = set()
         self.door = door
         self.contracts = tuple(contracts)
         self.connected = False
@@ -119,9 +129,8 @@ class StreamChanges:
             link_seen = link.generation if link is not None else 0
             subscription = None
             try:
-                for hint in self.door.watch(
-                    self.signals, stop=self.stop.is_set, contracts=self.contracts, interval_ms=0
-                ):
+                requested = [name for name in self.signals if name not in self.dropped]
+                for hint in self.door.watch(requested, stop=self.stop.is_set, contracts=self.contracts, interval_ms=0):
                     if subscription is None:
                         self.subscription += 1
                         subscription = self.subscription
@@ -139,6 +148,8 @@ class StreamChanges:
                     if self.on_change is not None:
                         self.on_change(changes)
             except Exception as exc:
+                if self._drop_optional(exc):
+                    continue  # reconnect at once without the streams the node does not know
                 error = exc
                 failed = True
             self.connected = False
@@ -155,6 +166,21 @@ class StreamChanges:
         self.changes.notify()
         for signal in self.signals.values():
             signal.notify()
+
+    def _drop_optional(self, exc: Exception) -> bool:
+        response = getattr(exc, "response", None)
+        if getattr(response, "status_code", None) != 400:
+            return False
+        left = sorted(name for name in self.signals if name in self.optional and name not in self.dropped)
+        if not left or all(name in self.dropped or name in left for name in self.signals):
+            return False  # nothing to leave out, or nothing would be left to watch
+        self.dropped.update(left)
+        log.warning(
+            "Stream subscription: the node refused the request (400); subscribing again without %s "
+            "(an older colcad that does not know them)",
+            ", ".join(left),
+        )
+        return True
 
     def _record(self, hint, subscription: int) -> tuple[StreamChange, ...]:
         offsets = getattr(hint, "next", None) or {}

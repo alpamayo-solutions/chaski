@@ -172,3 +172,55 @@ def test_a_path_from_the_place_rows():
     state.feed_page({"entries": [dict(_placement("L", "R", "line1", placed=False), op="prekit.placed", kind="node")]})
     assert profile.path(state, "M") is None
     assert profile.path(state, "unknown") is None
+
+
+# -- review fixes (S2, S3, k10) -------------------------------------------------------
+
+
+def _node_entry(node: str, seq: int, op: str = "created", **extra) -> dict:
+    v = {"hn": 0, "gen": 1, "seq": seq}
+    record = {"id": node, "type": "core.work_unit", "version": v, "properties": {}}
+    return {"kind": "node", "op": op, "id": node, "version": v, "record": record, **extra}
+
+
+def test_a_restamp_makes_no_history_even_when_it_carries_an_event():
+    state = FeedState(PrekitProfile())
+    state.feed_page({"entries": [_node_entry("A", 1, event={"ev": "E1"})]})
+    state.feed_page({"entries": [_node_entry("A", 2, "prekit.restamped", event={"ev": "E2", "restamped_from": 1})]})
+    assert state.events == ["E1"]
+    assert state.held["node/A"].version == (0, 1, 2)
+
+
+def test_a_core_reader_takes_the_event_of_an_unknown_op():
+    state = FeedState()
+    state.feed_page({"entries": [_node_entry("A", 2, "prekit.restamped", event={"ev": "E2"})]})
+    assert state.events == ["E2"]
+
+
+def test_rights_changed_drops_the_place_rows_of_the_lost_domain():
+    profile = PrekitProfile()
+    state = FeedState(profile)
+    state.feed_page(
+        {
+            "entries": [
+                _node_entry("A", 1, domain="d1"),
+                _node_entry("B", 2, domain="d2"),
+                dict(_placement("A", None, "a"), domain="d1"),
+                dict(_placement("B", None, "b"), domain="d2"),
+                _placement("C", "A", "c"),  # no domain of its own, but under a lost node
+                dict(_placement("D", None, "d"), domain="d1"),  # a node the reader does not hold
+            ]
+        }
+    )
+    assert profile.path(state, "A") == ["a"]
+    state.error(403, {"code": "rights_changed", "domains": ["d1"]})
+    assert profile.path(state, "A") is None
+    assert profile.path(state, "C") is None
+    assert profile.path(state, "B") == ["b"]
+    assert set(profile.placements(state)) == {"B", "C"}
+    assert set(state.held) == {"node/B"}
+
+
+def test_a_tag_without_name_or_source_gives_empty_strings_as_the_go_twin():
+    p = datapoints.point_of({"id": "01A"})
+    assert p["unique_name"] == "" and p["display_name"] == "" and p["properties"]["address"] == ""
